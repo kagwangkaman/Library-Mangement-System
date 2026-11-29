@@ -15,10 +15,7 @@ export default function DashboardLayout({ links }) {
       <Sidebar links={links} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="lg:pl-64">
-        <Topbar
-          user={{ name: user.name, notifications: 0 }}
-          onMenuClick={() => setSidebarOpen(true)}
-        />
+        <Topbar onMenuClick={() => setSidebarOpen(true)} />
         <main className="px-4 pb-10 sm:px-6">
           <Outlet />
         </main>

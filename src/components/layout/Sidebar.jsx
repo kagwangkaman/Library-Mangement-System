@@ -1,12 +1,18 @@
+import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { BookOpen, LogOut, X } from "lucide-react";
+import { useAuthStore } from "../../store/useAuthStore";
+import ConfirmModal from "../common/ConfirmModal";
 
 export default function Sidebar({ links, open, onClose }) {
   const navigate = useNavigate();
+  const logout = useAuthStore((s) => s.logout);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const handleLogout = () => {
-    // later: clear the auth state in Zustand and the saved token
-    navigate("/login");
+    setConfirmOpen(false);
+    logout();
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -68,7 +74,7 @@ export default function Sidebar({ links, open, onClose }) {
         <div className="border-t border-white/10 p-3">
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={() => setConfirmOpen(true)}
             className="flex w-full items-center gap-4 rounded-lg px-4 py-3 font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
           >
             <LogOut className="h-5 w-5" />
@@ -76,6 +82,15 @@ export default function Sidebar({ links, open, onClose }) {
           </button>
         </div>
       </aside>
+
+      <ConfirmModal
+        open={confirmOpen}
+        title="Log out?"
+        message="Are you sure you want to log out of your account?"
+        confirmText="Log out"
+        onConfirm={handleLogout}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </>
   );
 }

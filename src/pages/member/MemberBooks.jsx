@@ -1,0 +1,101 @@
+import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Search, X } from "lucide-react";
+import BookCard from "../../components/member/BookCard";
+import { useBookStore, availableCopies } from "../../store/useBookStore";
+import { useLoanStore } from "../../store/useLoanStore";
+
+export default function MemberBooks() {
+  const books = useBookStore((s) => s.books);
+  const loans = useLoanStore((s) => s.loans);
+
+  // the topbar search box sets ?q=
+  const [params, setParams] = useSearchParams();
+  const q = (params.get("q") || "").trim().toLowerCase();
+
+  const [category, setCategory] = useState("All");
+  const [availableOnly, setAvailableOnly] = useState(false);
+
+  const categories = useMemo(
+    () => ["All", ...new Set(books.map((b) => b.category))].sort((a, b) => (a === "All" ? -1 : a.localeCompare(b))),
+    [books]
+  );
+
+  const results = useMemo(
+    () =>
+      books
+        .filter((b) => category === "All" || b.category === category)
+        .filter((b) => !q || `${b.title} ${b.author} ${b.category}`.toLowerCase().includes(q))
+        .map((b) => ({ book: b, available: availableCopies(b, loans) }))
+        .filter(({ available }) => !availableOnly || available > 0)
+        .sort((a, b) => a.book.title.localeCompare(b.book.title)),
+    [books, loans, category, q, availableOnly]
+  );
+
+  const clearSearch = () => setParams({});
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">Browse Books</h1>
+        <p className="text-slate-600">Find your next read and send a borrow request.</p>
+      </div>
+
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCategory(c)}
+              className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+                category === c ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <label className="flex cursor-pointer items-center gap-2 text-slate-700">
+            <input
+              type="checkbox"
+              checked={availableOnly}
+              onChange={(e) => setAvailableOnly(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-400 accent-slate-800"
+            />
+            Available only
+          </label>
+
+          <div className="flex items-center gap-3 text-slate-600">
+            {q && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 font-medium hover:bg-slate-200"
+              >
+                <Search className="h-3.5 w-3.5" /> "{params.get("q")}" <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+            <span>
+              {results.length} book{results.length === 1 ? "" : "s"}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {results.length === 0 ? (
+        <p className="rounded-2xl bg-white p-10 text-center text-slate-500 shadow-sm">
+          No books match your search.
+        </p>
+      ) : (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+          {results.map(({ book, available }) => (
+            <BookCard key={book.id} book={book} available={available} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

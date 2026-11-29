@@ -31,6 +31,37 @@ export const useAuthStore = create(
         return { ok: true, user: safeUser };
       },
 
+      // Later: await api.put(`/users/${user.id}`, { name, email, phone })
+      updateProfile: ({ name, email, phone }) => {
+        const { user, users } = get();
+        if (!user) return { ok: false, message: "You are not logged in." };
+
+        const taken = users.some(
+          (u) => u.id !== user.id && u.email.toLowerCase() === email.toLowerCase()
+        );
+        if (taken) return { ok: false, message: "This email is already used by another account." };
+
+        set((s) => ({
+          users: s.users.map((u) => (u.id === user.id ? { ...u, name, email, phone } : u)),
+          user: { ...s.user, name, email, phone },
+        }));
+        return { ok: true };
+      },
+
+      // Later: await api.patch(`/users/${user.id}/password`, { current, next })
+      changePassword: (current, next) => {
+        const { user, users } = get();
+        const record = users.find((u) => u.id === user?.id);
+        if (!record || record.password !== current) {
+          return { ok: false, message: "Current password is incorrect." };
+        }
+
+        set((s) => ({
+          users: s.users.map((u) => (u.id === record.id ? { ...u, password: next } : u)),
+        }));
+        return { ok: true };
+      },
+
       logout: () => set({ user: null }),
     }),
     { name: "library-auth" }

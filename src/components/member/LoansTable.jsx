@@ -1,13 +1,16 @@
 import { Link } from "react-router-dom";
 import { History, ArrowRight } from "lucide-react";
 
+// Statuses from the flowchart: Pending (waiting for admin), Borrowed (approved), Returned, Overdue.
 const statusStyles = {
-  "On Time": "bg-green-100 text-green-700",
+  Pending: "bg-amber-100 text-amber-700",
+  Borrowed: "bg-green-100 text-green-700",
   Returned: "bg-slate-200 text-slate-600",
   Overdue: "bg-red-100 text-red-700",
+  Rejected: "bg-red-100 text-red-700",
 };
 
-export default function LoansTable({ loans }) {
+export default function LoansTable({ loans = [] }) {
   return (
     <section className="rounded-2xl bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between">
@@ -15,7 +18,7 @@ export default function LoansTable({ loans }) {
           <History className="h-6 w-6" /> My Current Loans
         </h2>
         <Link
-          to="/member/borrowings"
+          to="/member/loans"
           className="flex items-center gap-1 text-sm font-medium text-slate-700 hover:underline"
         >
           View All <ArrowRight className="h-4 w-4" />
@@ -43,7 +46,28 @@ export default function LoansTable({ loans }) {
             ) : (
               loans.map((loan) => (
                 <tr key={loan.id}>
-                  {/* ...same cells as before... */}
+                  <td className="px-3 py-3">
+                    <div className="flex items-center gap-3">
+                      {loan.cover ? (
+                        <img src={loan.cover} alt="" className="h-10 w-7 shrink-0 rounded object-cover" />
+                      ) : (
+                        <span className="h-10 w-7 shrink-0 rounded bg-slate-300" />
+                      )}
+                      <span className="font-medium text-slate-900">{loan.title}</span>
+                    </div>
+                  </td>
+                  <td className="px-3 py-3 text-slate-700">{loan.author}</td>
+                  <td className="px-3 py-3 text-slate-700">{loan.borrowed || "-"}</td>
+                  <td className="px-3 py-3 text-slate-700">{loan.due || "-"}</td>
+                  <td className="px-3 py-3">
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                        statusStyles[loan.status] || "bg-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {loan.status}
+                    </span>
+                  </td>
                 </tr>
               ))
             )}

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Star, ArrowRight } from "lucide-react";
+import { coverColor } from "../../store/useBookStore";
 
 export default function RecommendedBooks({ books = [] }) {
   return (
@@ -24,20 +25,23 @@ export default function RecommendedBooks({ books = [] }) {
         <div className="mt-4 grid grid-cols-3 gap-3">
           {books.map((book) => (
             <div key={book.id} className="text-center">
-              {/* placeholder cover. Later: <img src={book.cover} ... /> */}
-              <div
-                className={`mx-auto flex aspect-[2/3] w-full items-end rounded-lg p-2 text-left text-xs font-bold text-white shadow ${book.color}`}
-              >
-                {book.title}
-              </div>
+              {book.cover ? (
+                <img src={book.cover} alt="" className="mx-auto aspect-[2/3] w-full rounded-lg object-cover shadow" />
+              ) : (
+                <div
+                  className={`mx-auto flex aspect-[2/3] w-full items-end rounded-lg p-2 text-left text-xs font-bold text-white shadow ${coverColor(book.category)}`}
+                >
+                  {book.title}
+                </div>
+              )}
               <p className="mt-2 text-sm font-bold leading-tight text-slate-900">{book.title}</p>
               <p className="text-xs text-slate-500">{book.author}</p>
-              <button
-                type="button"
-                className="mt-2 w-full rounded-lg bg-slate-800 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-900"
+              <Link
+                to={`/member/books/${book.id}`}
+                className="mt-2 block w-full rounded-lg bg-slate-800 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-900"
               >
                 View Details
-              </button>
+              </Link>
             </div>
           ))}
         </div>
