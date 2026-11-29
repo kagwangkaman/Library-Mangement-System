@@ -1,0 +1,28 @@
+import { useState } from "react";
+import { Navigate, Outlet } from "react-router-dom";
+import Sidebar from "./Sidebar";
+import Topbar from "./Topbar";
+import { useAuthStore } from "../../store/useAuthStore";
+
+export default function DashboardLayout({ links }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const user = useAuthStore((s) => s.user);
+
+  if (!user) return <Navigate to="/login" replace />;
+
+  return (
+    <div className="min-h-screen bg-slate-100 font-sans text-slate-800">
+      <Sidebar links={links} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+
+      <div className="lg:pl-64">
+        <Topbar
+          user={{ name: user.name, notifications: 0 }}
+          onMenuClick={() => setSidebarOpen(true)}
+        />
+        <main className="px-4 pb-10 sm:px-6">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}
