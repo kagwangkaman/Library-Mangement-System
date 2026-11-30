@@ -101,7 +101,7 @@ export default function LoginPage() {
         <Link to="/register" className="flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50">
           <UserPlus className="h-5 w-5" /> Create Account
         </Link>
-        <Link to="/home" className="flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50">
+        <Link to="/" className="flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50">
           <Home className="h-5 w-5" /> Back to Home
         </Link>
       </div>

@@ -5,7 +5,7 @@ import Logo from "../common/Logo";
 import Button from "../common/Button";
 
 const links = [
-  { label: "Home", to: "/home" },
+  { label: "Home", to: "/" },
   { label: "About", to: "/about" },
   { label: "Browse Books", to: "/books" },
   { label: "Contact", to: "/contact" },

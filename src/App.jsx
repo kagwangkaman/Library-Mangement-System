@@ -10,6 +10,10 @@ import MemberLoans from "./pages/member/MemberLoans";
 import MemberProfile from "./pages/member/MemberProfile";
 import { memberLinks } from "./config/navLink";
 import BookDetails from "./pages/member/BookDetails";
+import AboutPage from "./pages/AboutPage";
+import ContactPage from "./pages/ContactPage";
+import BrowseBooks from "./pages/BrowseBooks";
+
 
 export default function App() {
   return (
@@ -17,6 +21,9 @@ export default function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/books" element={<BrowseBooks />} />
+      <Route path="/contact" element={<ContactPage />} />
 
       <Route element={<ProtectedRoute role="member" />}>
         <Route path="/member" element={<DashboardLayout links={memberLinks} />}>
