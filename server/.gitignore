@@ -1,0 +1,4 @@
+node_modules/server.js
+node_modules
+library.sqlite
+.env

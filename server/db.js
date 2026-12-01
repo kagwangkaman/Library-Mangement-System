@@ -1,0 +1,316 @@
+import sqljs from "sql.js";
+import { Pool } from "pg";
+import fs from "fs";
+import path from "path";
+import bcrypt from "bcryptjs";
+
+let Database;
+const sqlReady = sqljs.default().then((m) => {
+  Database = m.Database;
+});
+
+const DB_PATH = path.resolve(process.env.DB_PATH || path.join(process.cwd(), "library.sqlite"));
+const DATABASE_URL = process.env.DATABASE_URL;
+
+let db = null;           // SQLite database handle
+let pgPool = null;       // PostgreSQL pool
+let usePostgres = false;
+
+const SCHEMA_POSTGRES = `
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'member',
+  phone TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS books (
+  id SERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL,
+  category TEXT NOT NULL,
+  copies INTEGER NOT NULL DEFAULT 1,
+  year INTEGER,
+  description TEXT,
+  cover_url TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS loans (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  book_id INTEGER NOT NULL REFERENCES books(id),
+  status TEXT NOT NULL DEFAULT 'Pending',
+  requested_at TIMESTAMP DEFAULT NOW(),
+  borrowed_at TIMESTAMP,
+  due_date TIMESTAMP,
+  returned_at TIMESTAMP,
+  fine INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  subject TEXT,
+  message TEXT NOT NULL,
+  sent_at TIMESTAMP DEFAULT NOW(),
+  read INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+`;
+
+const SCHEMA_SQLITE = `
+PRAGMA journal_mode = WAL;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'member',
+  phone TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS books (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL,
+  category TEXT NOT NULL,
+  copies INTEGER NOT NULL DEFAULT 1,
+  year INTEGER,
+  description TEXT,
+  cover_url TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS loans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  book_id INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'Pending',
+  requested_at TEXT NOT NULL,
+  borrowed_at TEXT,
+  due_date TEXT,
+  returned_at TEXT,
+  fine INTEGER NOT NULL DEFAULT 0,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (book_id) REFERENCES books(id)
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  subject TEXT,
+  message TEXT NOT NULL,
+  sent_at TEXT NOT NULL,
+  read INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+`;
+
+const SEED_BOOKS = [
+  { title: "Clean Code", author: "Robert C. Martin", category: "Technology", copies: 3, year: 2008, description: "A handbook of agile software craftsmanship that shows how to write code that is easy to read and maintain." },
+  { title: "Atomic Habits", author: "James Clear", category: "Self-Help", copies: 4, year: 2018, description: "A practical guide to building good habits and breaking bad ones through small, steady changes." },
+  { title: "The Great Gatsby", author: "F. Scott Fitzgerald", category: "Fiction", copies: 2, year: 1925, description: "A story of wealth, love and the American dream in the Jazz Age." },
+  { title: "Dune", author: "Frank Herbert", category: "Science Fiction", copies: 2, year: 1965, description: "On the desert planet Arrakis, a young heir is drawn into a struggle over the most valuable resource in the universe." },
+  { title: "Project Hail Mary", author: "Andy Weir", category: "Science Fiction", copies: 1, year: 2021, description: "A lone astronaut wakes up on a spaceship with no memory and must save humanity." },
+  { title: "1984", author: "George Orwell", category: "Fiction", copies: 3, year: 1949, description: "A classic novel about surveillance, propaganda and the loss of individual freedom." },
+  { title: "A Brief History of Time", author: "Stephen Hawking", category: "Science", copies: 2, year: 1988, description: "An accessible tour of black holes, the Big Bang and the nature of time." },
+  { title: "Sapiens", author: "Yuval Noah Harari", category: "History", copies: 3, year: 2011, description: "A sweeping history of humankind, from early humans to the modern age." },
+  { title: "The Pragmatic Programmer", author: "Andrew Hunt and David Thomas", category: "Technology", copies: 2, year: 1999, description: "Practical advice for developers on tools, habits and ways of thinking." },
+  { title: "Noli Me Tangere", author: "Jose Rizal", category: "Fiction", copies: 5, year: 1887, description: "Rizal's novel about colonial Philippine society and the need for reform." },
+  { title: "Rich Dad Poor Dad", author: "Robert T. Kiyosaki", category: "Business", copies: 3, year: 1997, description: "Lessons on money and investing drawn from two very different father figures." },
+  { title: "The Hobbit", author: "J.R.R. Tolkien", category: "Fantasy", copies: 3, year: 1937, description: "Bilbo Baggins leaves his quiet home for an adventure with dwarves and a dragon." },
+];
+
+function nowISO() {
+  return new Date().toISOString();
+}
+
+function rowToCamel(row) {
+  if (!row) return row;
+  const result = {};
+  for (const [key, value] of Object.entries(row)) {
+    const camelKey = key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+    result[camelKey] = value;
+  }
+  return result;
+}
+
+export async function initDB() {
+  await sqlReady;
+
+  if (DATABASE_URL) {
+    // Online mode: Supabase PostgreSQL
+    usePostgres = true;
+    pgPool = new Pool({
+      connectionString: DATABASE_URL,
+      ssl: { rejectUnauthorized: false },
+    });
+
+    try {
+      await pgPool.query(SCHEMA_POSTGRES);
+
+      // Seed admin if not exists
+      const adminExists = await pgPool.query("SELECT id FROM users WHERE email = $1", ["admin@library.com"]);
+      if (adminExists.rows.length === 0) {
+        const hash = await bcrypt.hash("admin123", 10);
+        await pgPool.query(
+          "INSERT INTO users (name, email, password_hash, role, phone, created_at) VALUES ($1, $2, $3, $4, $5, $6)",
+          ["Admin", "admin@library.com", hash, "admin", "", new Date().toISOString()]
+        );
+      }
+
+      // Seed books if empty
+      const bookCount = await pgPool.query("SELECT COUNT(*) FROM books");
+      if (parseInt(bookCount.rows[0].count) === 0) {
+        for (const b of SEED_BOOKS) {
+          await pgPool.query(
+            "INSERT INTO books (title, author, category, copies, year, description, cover_url, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+            [b.title, b.author, b.category, b.copies, b.year, b.description, null, new Date().toISOString()]
+          );
+        }
+      }
+
+      // Seed settings
+      const settingsCount = await pgPool.query("SELECT COUNT(*) FROM settings");
+      if (parseInt(settingsCount.rows[0].count) === 0) {
+        await pgPool.query("INSERT INTO settings (key, value) VALUES ($1, $2)", ["loan_days", "14"]);
+        await pgPool.query("INSERT INTO settings (key, value) VALUES ($1, $2)", ["fine_per_day", "5"]);
+      }
+
+      console.log("PostgreSQL (Supabase) database initialized");
+    } catch (err) {
+      console.error("PostgreSQL init error:", err);
+      throw err;
+    }
+  } else {
+    // Offline mode: SQLite file
+    usePostgres = false;
+    const exists = fs.existsSync(DB_PATH);
+    if (exists) {
+      const buffer = fs.readFileSync(DB_PATH);
+      db = new Database(buffer);
+    } else {
+      db = new Database();
+    }
+
+    db.exec(SCHEMA_SQLITE);
+
+    if (!exists) {
+      const hash = await bcrypt.hash("admin123", 10);
+      const now = nowISO();
+
+      queryRun(
+        "INSERT INTO users (name, email, password_hash, role, phone, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+        ["Admin", "admin@library.com", hash, "admin", "", now]
+      );
+
+      for (const b of SEED_BOOKS) {
+        queryRun(
+          "INSERT INTO books (title, author, category, copies, year, description, cover_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+          [b.title, b.author, b.category, b.copies, b.year, b.description, null, now]
+        );
+      }
+
+      queryRun("INSERT INTO settings (key, value) VALUES (?, ?)", ["loan_days", "14"]);
+      queryRun("INSERT INTO settings (key, value) VALUES (?, ?)", ["fine_per_day", "5"]);
+
+      save();
+    }
+
+    console.log("SQLite database initialized:", DB_PATH);
+  }
+
+  return { usePostgres, pgPool, db };
+}
+
+// Convert SQLite ? placeholders to PostgreSQL $1, $2, etc.
+function pgParams(sql, params) {
+  let paramIndex = 1;
+  const convertedSql = sql.replace(/\?/g, () => `$${paramIndex++}`);
+  return { sql: convertedSql, params };
+}
+
+// ---------- PostgreSQL query helpers ----------
+
+export async function queryAll(sql, params = []) {
+  if (usePostgres) {
+    const { sql: convertedSql, params: pgParamsArr } = pgParams(sql, params);
+    const result = await pgPool.query(convertedSql, pgParamsArr);
+    return result.rows.map(rowToCamel);
+  }
+  const stmt = db.prepare(sql);
+  stmt.bind(params);
+  const rows = [];
+  while (stmt.step()) rows.push(stmt.getAsObject());
+  stmt.free();
+  return rows;
+}
+
+export async function queryOne(sql, params = []) {
+  if (usePostgres) {
+    const { sql: convertedSql, params: pgParamsArr } = pgParams(sql, params);
+    const result = await pgPool.query(convertedSql, pgParamsArr);
+    return rowToCamel(result.rows[0] || null);
+  }
+  const stmt = db.prepare(sql);
+  stmt.bind(params);
+  let row = undefined;
+  if (stmt.step()) row = stmt.getAsObject();
+  stmt.free();
+  return row;
+}
+
+export async function queryRun(sql, params = []) {
+  if (usePostgres) {
+    const { sql: convertedSql, params: pgParamsArr } = pgParams(sql, params);
+    const result = await pgPool.query(convertedSql, pgParamsArr);
+    return result;
+  }
+  const stmt = db.prepare(sql);
+  const result = stmt.run(params);
+  stmt.free();
+  return result;
+}
+
+export async function save() {
+  if (!usePostgres && db) {
+    const buffer = db.export();
+    fs.writeFileSync(DB_PATH, buffer);
+  }
+}
+
+export { usePostgres };
+
+export function getDB() {
+  if (!db && !pgPool) throw new Error("Database not initialized");
+  return { usePostgres, pgPool, db };
+}
+
+export async function getSetting(key, fallback) {
+  const row = await queryOne("SELECT value FROM settings WHERE key = ?", [key]);
+  return row ? row.value : fallback;
+}
+
+export async function hashPassword(password) {
+  return bcrypt.hash(password, 10);
+}
+
+export async function comparePassword(plain, hash) {
+  return bcrypt.compare(plain, hash);
+}
