@@ -277,9 +277,6 @@ export async function initDB() {
 
     save();
 
-      save();
-    }
-
     console.log("SQLite database initialized:", DB_PATH);
   }
 
