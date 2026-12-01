@@ -29,17 +29,16 @@ router.post("/register", async (req, res) => {
 
     const password_hash = await hashPassword(password);
     const now = new Date().toISOString();
-    const result = await queryRun(
+    await queryRun(
       "INSERT INTO users (name, email, password_hash, role, phone, created_at) VALUES (?, ?, ?, ?, ?, ?)" + (usePostgres ? " RETURNING id" : ""),
       [name.trim(), email.toLowerCase(), password_hash, "member", "", now]
     );
 
-    const insertId = usePostgres ? result.rows[0].id : result.lastInsertRowid;
-    const user = await queryOne("SELECT id, name, email, role FROM users WHERE id = ?", [insertId]);
+    const user = await queryOne("SELECT id, name, email, role FROM users WHERE email = ?", [email.toLowerCase()]);
     res.json({ ok: true, user });
   } catch (err) {
     console.error("Register error:", err);
-    res.status(500).json({ ok: false, message: err.message });
+    res.status(500).json({ ok: false, message: err.message || "Registration failed due to server error." });
   }
 });
 
