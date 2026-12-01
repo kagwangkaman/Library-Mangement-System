@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import path from "path";
 import fs from "fs";
-import { initDB, save } from "./db.js";
+import { initDB, save, usePostgres, queryOne } from "./db.js";
 import authRoutes from "./routes/auth.js";
 import bookRoutes from "./routes/books.js";
 import loanRoutes from "./routes/loans.js";
@@ -29,6 +29,41 @@ app.use("/api/reports", reportRoutes);
 app.use("/api/messages", messageRoutes);
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+
+app.get("/api/debug/db", async (req, res) => {
+  let dbType = "unknown";
+  let adminExists = false;
+  let bookCount = 0;
+
+  if (usePostgres && pgPool) {
+    dbType = "postgresql";
+    try {
+      const admin = await pgPool.query("SELECT id FROM users WHERE email = $1", ["admin@library.com"]);
+      adminExists = admin.rows.length > 0;
+      const count = await pgPool.query("SELECT COUNT(*) FROM books");
+      bookCount = parseInt(count.rows[0].count);
+    } catch (e) {
+      dbType = "postgresql (error: " + e.message + ")";
+    }
+  } else {
+    dbType = "sqlite";
+    try {
+      const admin = await queryOne("SELECT id FROM users WHERE email = ?", ["admin@library.com"]);
+      adminExists = !!admin;
+      const count = await queryOne("SELECT COUNT(*) FROM books");
+      bookCount = parseInt(count?.c || count?.count || 0);
+    } catch (e) {
+      dbType = "sqlite (error: " + e.message + ")";
+    }
+  }
+
+  res.json({
+    database: dbType,
+    adminExists,
+    bookCount,
+    databaseUrl: !!process.env.DATABASE_URL,
+  });
+});
 
 let distPath = null;
 if (process.env.NODE_ENV === "production") {

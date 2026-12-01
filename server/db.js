@@ -167,32 +167,47 @@ export async function initDB() {
       pgPool = new Pool(pgConfig);
       await pgPool.query(SCHEMA_POSTGRES);
 
-      // Seed admin if not exists
-      const adminExists = await pgPool.query("SELECT id FROM users WHERE email = $1", ["admin@library.com"]);
-      if (adminExists.rows.length === 0) {
-        const hash = await bcrypt.hash("admin123", 10);
-        await pgPool.query(
-          "INSERT INTO users (name, email, password_hash, role, phone, created_at) VALUES ($1, $2, $3, $4, $5, $6)",
-          ["Admin", "admin@library.com", hash, "admin", "", new Date().toISOString()]
-        );
+      // Seed admin if not exists (always check, never skip)
+      try {
+        const adminExists = await pgPool.query("SELECT id FROM users WHERE email = $1", ["admin@library.com"]);
+        if (adminExists.rows.length === 0) {
+          const hash = await bcrypt.hash("admin123", 10);
+          await pgPool.query(
+            "INSERT INTO users (name, email, password_hash, role, phone, created_at) VALUES ($1, $2, $3, $4, $5, $6)",
+            ["Admin", "admin@library.com", hash, "admin", "", new Date().toISOString()]
+          );
+          console.log("Seeded admin user in PostgreSQL");
+        }
+      } catch (seedErr) {
+        console.error("Admin seed error:", seedErr.message);
       }
 
       // Seed books if empty
-      const bookCount = await pgPool.query("SELECT COUNT(*) FROM books");
-      if (parseInt(bookCount.rows[0].count) === 0) {
-        for (const b of SEED_BOOKS) {
-          await pgPool.query(
-            "INSERT INTO books (title, author, category, copies, year, description, cover_url, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
-            [b.title, b.author, b.category, b.copies, b.year, b.description, null, new Date().toISOString()]
-          );
+      try {
+        const bookCount = await pgPool.query("SELECT COUNT(*) FROM books");
+        if (parseInt(bookCount.rows[0].count) === 0) {
+          for (const b of SEED_BOOKS) {
+            await pgPool.query(
+              "INSERT INTO books (title, author, category, copies, year, description, cover_url, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+              [b.title, b.author, b.category, b.copies, b.year, b.description, null, new Date().toISOString()]
+            );
+          }
+          console.log("Seeded books in PostgreSQL");
         }
+      } catch (seedErr) {
+        console.error("Book seed error:", seedErr.message);
       }
 
       // Seed settings
-      const settingsCount = await pgPool.query("SELECT COUNT(*) FROM settings");
-      if (parseInt(settingsCount.rows[0].count) === 0) {
-        await pgPool.query("INSERT INTO settings (key, value) VALUES ($1, $2)", ["loan_days", "14"]);
-        await pgPool.query("INSERT INTO settings (key, value) VALUES ($1, $2)", ["fine_per_day", "5"]);
+      try {
+        const settingsCount = await pgPool.query("SELECT COUNT(*) FROM settings");
+        if (parseInt(settingsCount.rows[0].count) === 0) {
+          await pgPool.query("INSERT INTO settings (key, value) VALUES ($1, $2)", ["loan_days", "14"]);
+          await pgPool.query("INSERT INTO settings (key, value) VALUES ($1, $2)", ["fine_per_day", "5"]);
+          console.log("Seeded settings in PostgreSQL");
+        }
+      } catch (seedErr) {
+        console.error("Settings seed error:", seedErr.message);
       }
 
       usePostgres = true;
@@ -218,24 +233,27 @@ export async function initDB() {
 
     db.exec(SCHEMA_SQLITE);
 
-    if (!exists) {
+    // Always check if admin exists, seed if missing (handles wiped/reset DB)
+    const adminCheck = await queryOne("SELECT id FROM users WHERE email = ?", ["admin@library.com"]);
+    if (!adminCheck) {
       const hash = await bcrypt.hash("admin123", 10);
       const now = nowISO();
 
-      queryRun(
+      await queryRun(
         "INSERT INTO users (name, email, password_hash, role, phone, created_at) VALUES (?, ?, ?, ?, ?, ?)",
         ["Admin", "admin@library.com", hash, "admin", "", now]
       );
+      console.log("Seeded admin user in SQLite");
 
       for (const b of SEED_BOOKS) {
-        queryRun(
+        await queryRun(
           "INSERT INTO books (title, author, category, copies, year, description, cover_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
           [b.title, b.author, b.category, b.copies, b.year, b.description, null, now]
         );
       }
 
-      queryRun("INSERT INTO settings (key, value) VALUES (?, ?)", ["loan_days", "14"]);
-      queryRun("INSERT INTO settings (key, value) VALUES (?, ?)", ["fine_per_day", "5"]);
+      await queryRun("INSERT INTO settings (key, value) VALUES (?, ?)", ["loan_days", "14"]);
+      await queryRun("INSERT INTO settings (key, value) VALUES (?, ?)", ["fine_per_day", "5"]);
 
       save();
     }
