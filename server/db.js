@@ -233,7 +233,7 @@ export async function initDB() {
 
     db.exec(SCHEMA_SQLITE);
 
-    // Always check if admin exists, seed if missing (handles wiped/reset DB)
+    // Always check if admin exists, seed if missing
     const adminCheck = await queryOne("SELECT id FROM users WHERE email = ?", ["admin@library.com"]);
     if (!adminCheck) {
       const hash = await bcrypt.hash("admin123", 10);
@@ -244,16 +244,38 @@ export async function initDB() {
         ["Admin", "admin@library.com", hash, "admin", "", now]
       );
       console.log("Seeded admin user in SQLite");
+    }
 
-      for (const b of SEED_BOOKS) {
-        await queryRun(
-          "INSERT INTO books (title, author, category, copies, year, description, cover_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-          [b.title, b.author, b.category, b.copies, b.year, b.description, null, now]
-        );
+    // Always seed books if empty (independent of admin)
+    try {
+      const bookCount = await queryOne("SELECT COUNT(*) AS c FROM books");
+      if (parseInt(bookCount?.c || bookCount?.count || 0) === 0) {
+        const now = nowISO();
+        for (const b of SEED_BOOKS) {
+          await queryRun(
+            "INSERT INTO books (title, author, category, copies, year, description, cover_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            [b.title, b.author, b.category, b.copies, b.year, b.description, null, now]
+          );
+        }
+        console.log("Seeded books in SQLite");
       }
+    } catch (seedErr) {
+      console.error("Book seed error:", seedErr.message);
+    }
 
-      await queryRun("INSERT INTO settings (key, value) VALUES (?, ?)", ["loan_days", "14"]);
-      await queryRun("INSERT INTO settings (key, value) VALUES (?, ?)", ["fine_per_day", "5"]);
+    // Always seed settings if empty (independent of admin)
+    try {
+      const settingsCount = await queryOne("SELECT COUNT(*) AS c FROM settings");
+      if (parseInt(settingsCount?.c || settingsCount?.count || 0) === 0) {
+        await queryRun("INSERT INTO settings (key, value) VALUES (?, ?)", ["loan_days", "14"]);
+        await queryRun("INSERT INTO settings (key, value) VALUES (?, ?)", ["fine_per_day", "5"]);
+        console.log("Seeded settings in SQLite");
+      }
+    } catch (seedErr) {
+      console.error("Settings seed error:", seedErr.message);
+    }
+
+    save();
 
       save();
     }
