@@ -155,7 +155,7 @@ export async function initDB() {
   await sqlReady;
 
   if (DATABASE_URL) {
-    // Online mode: Supabase PostgreSQL (force IPv4 to avoid Render ENETUNREACH)
+    // Online mode: Supabase PostgreSQL
     const pgConfig = {
       connectionString: DATABASE_URL,
       ssl: { rejectUnauthorized: false },
@@ -215,7 +215,8 @@ export async function initDB() {
       usePostgres = true;
       console.log("PostgreSQL (Supabase) database initialized");
     } catch (err) {
-      console.error("PostgreSQL init failed, falling back to SQLite:", err.message);
+      console.error("PostgreSQL connection failed:", err.message);
+      console.error("Falling back to SQLite - data will reset on server restart");
       pgPool = null;
       usePostgres = false;
       // Fall through to SQLite
