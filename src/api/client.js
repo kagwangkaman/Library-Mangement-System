@@ -23,7 +23,7 @@ export function getAuthToken() {
 }
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE || "https://library-mangement-system-3eq2.onrender.com",
+  baseURL: "https://library-mangement-system-3eq2.onrender.com",
   headers: {
     "Content-Type": "application/json",
   },
