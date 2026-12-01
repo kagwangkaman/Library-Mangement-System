@@ -162,6 +162,8 @@ export async function initDB() {
     };
     // Force IPv4 only
     pgConfig.family = 4;
+    // Connection timeout so it fails fast and falls back to SQLite
+    pgConfig.connectionTimeoutMillis = 10000;
 
     try {
       pgPool = new Pool(pgConfig);
