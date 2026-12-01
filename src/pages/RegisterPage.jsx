@@ -44,7 +44,7 @@ export default function RegisterPage() {
     try {
       // TEMPORARY: saves in the browser. Later replace with:
       // await api.post("/auth/register", { name: form.name, email: form.email, password: form.password });
-      const result = register({
+      const result = await register({
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
@@ -70,7 +70,23 @@ export default function RegisterPage() {
         <p className="mt-2 text-slate-700">Fill in your details to get started.</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+      <form
+        onSubmit={handleSubmit}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          const form = e.currentTarget;
+          const inputs = Array.from(form.querySelectorAll("input, select, textarea"));
+          const currentIndex = inputs.indexOf(document.activeElement);
+          if (currentIndex === -1) return;
+          e.preventDefault();
+          if (currentIndex === inputs.length - 1) {
+            handleSubmit(e);
+          } else {
+            inputs[currentIndex + 1].focus();
+          }
+        }}
+        className="mt-8 space-y-4"
+      >
         <InputField Icon={User} name="name" placeholder="Full Name" value={form.name} onChange={handleChange} autoComplete="name"/>
         <InputField Icon={Mail} type="email" name="email" placeholder="Email Address" value={form.email} onChange={handleChange} autoComplete="email"/>
         <InputField Icon={Lock} type="password" name="password" placeholder="Password" value={form.password} onChange={handleChange} autoComplete="new-password"/>

@@ -31,7 +31,7 @@ export default function LoginPage() {
     try {
       // TEMPORARY: checks accounts saved in the browser. Later replace with:
       // const { data } = await api.post("/auth/login", form);
-      const result = login(form.email.trim(), form.password);
+      const result = await login(form.email.trim(), form.password);
 
       if (!result.ok) {
         setError(result.message);
@@ -56,7 +56,23 @@ export default function LoginPage() {
         <p className="mt-2 text-slate-700">Enter your credentials to access your account.</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+      <form
+        onSubmit={handleSubmit}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          const form = e.currentTarget;
+          const emailInput = form.querySelector('input[name="email"]');
+          const passwordInput = form.querySelector('input[name="password"]');
+          if (document.activeElement === emailInput) {
+            e.preventDefault();
+            passwordInput.focus();
+          } else if (document.activeElement === passwordInput) {
+            e.preventDefault();
+            handleSubmit(e);
+          }
+        }}
+        className="mt-8 space-y-4"
+      >
         <InputField Icon={Mail} type="email" name="email" placeholder="Email Address" value={form.email} onChange={handleChange} autoComplete="email"/>
         <InputField Icon={Lock} type="password" name="password" placeholder="Password" value={form.password} onChange={handleChange} autoComplete="current-password"/>
 

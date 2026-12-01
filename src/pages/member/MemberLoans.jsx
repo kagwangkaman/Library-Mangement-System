@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Undo2, Library } from "lucide-react";
 import ConfirmModal from "../../components/common/ConfirmModal";
@@ -32,7 +32,12 @@ export default function MemberLoans() {
   const user = useAuthStore((s) => s.user);
   const allLoans = useLoanStore((s) => s.loans);
   const returnBook = useLoanStore((s) => s.returnBook);
+  const fetchLoans = useLoanStore((s) => s.fetchLoans);
   const addNotification = useNotificationStore((s) => s.add);
+
+  useEffect(() => {
+    if (user) fetchLoans({ user_id: user.id });
+  }, [user, fetchLoans]);
 
   const [tab, setTab] = useState("All");
   const [returning, setReturning] = useState(null); // the loan being returned
@@ -57,8 +62,8 @@ export default function MemberLoans() {
 
   const returningFine = returning ? daysOverdue(returning) * FINE_PER_DAY : 0;
 
-  const confirmReturn = () => {
-    const result = returnBook(returning.id);
+  const confirmReturn = async () => {
+    const result = await returnBook(returning.id);
     if (result.ok) {
       const msg =
         result.fine > 0

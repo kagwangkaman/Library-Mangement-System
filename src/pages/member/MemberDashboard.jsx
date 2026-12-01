@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Library, ListChecks, CreditCard, UserCog, BookOpen, CalendarDays, Check } from "lucide-react";
 import WelcomeBanner from "../../components/member/WelcomeBanner";
 import QuickActionCard from "../../components/member/QuickActionCard";
@@ -25,6 +25,28 @@ export default function MemberDashboard() {
   const user = useAuthStore((s) => s.user);
   const books = useBookStore((s) => s.books);
   const allLoans = useLoanStore((s) => s.loans);
+  const fetchBooks = useBookStore((s) => s.fetchBooks);
+  const fetchLoans = useLoanStore((s) => s.fetchLoans);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        await fetchBooks();
+        if (user) await fetchLoans({ user_id: user.id });
+      } catch (err) {
+        setError(err.message || "Failed to load data.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    loadData();
+    return () => { cancelled = true; };
+  }, [fetchBooks, fetchLoans, user]);
 
   const myLoans = useMemo(
     () => allLoans.filter((l) => l.userId === user?.id),
@@ -33,17 +55,13 @@ export default function MemberDashboard() {
 
   const stats = useMemo(
     () => ({
-      // everything approved at some point, including returned books
       borrowed: myLoans.filter((l) => ["Borrowed", "Returned"].includes(l.status)).length,
-      // books held right now (overdue ones are still "Borrowed" in the store)
       active: myLoans.filter((l) => l.status === "Borrowed").length,
-      // titles with at least one free copy
       available: books.filter((b) => availableCopies(b, allLoans) > 0).length,
     }),
     [myLoans, books, allLoans]
   );
 
-  // latest unfinished loans, shaped for the table
   const currentLoans = useMemo(
     () =>
       myLoans
@@ -62,7 +80,6 @@ export default function MemberDashboard() {
     [myLoans]
   );
 
-  // due within 3 days, or already overdue
   const reminder = useMemo(() => {
     const soon = myLoans
       .filter((l) => l.status === "Borrowed" && l.dueDate)
@@ -78,7 +95,6 @@ export default function MemberDashboard() {
     };
   }, [myLoans]);
 
-  // available titles the member isn't already holding or waiting on
   const recommended = useMemo(() => {
     const held = new Set(
       myLoans.filter((l) => ["Pending", "Borrowed"].includes(l.status)).map((l) => String(l.bookId))
@@ -89,6 +105,28 @@ export default function MemberDashboard() {
       .sort((a, b) => b.free - a.free || a.title.localeCompare(b.title))
       .slice(0, 3);
   }, [books, allLoans, myLoans]);
+
+  if (loading) {
+    return (
+      <div className="py-20 text-center">
+        <p className="text-slate-500">Loading...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="py-20 text-center">
+        <p className="text-red-600">{error}</p>
+        <button
+          onClick={() => { setLoading(true); window.location.reload(); }}
+          className="mt-4 rounded-xl bg-slate-800 px-4 py-2 text-white font-medium hover:bg-slate-900"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

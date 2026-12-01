@@ -45,7 +45,7 @@ export default function MemberProfile() {
     profile.email === (user?.email || "") &&
     profile.phone === (user?.phone || "");
 
-  const handleProfile = (e) => {
+  const handleProfile = async (e) => {
     e.preventDefault();
     setProfileMsg({ type: "", text: "" });
 
@@ -54,7 +54,7 @@ export default function MemberProfile() {
       return;
     }
 
-    const result = updateProfile({
+    const result = await updateProfile({
       name: profile.name.trim(),
       email: profile.email.trim(),
       phone: profile.phone.trim(),
@@ -67,7 +67,7 @@ export default function MemberProfile() {
     );
   };
 
-  const handlePassword = (e) => {
+  const handlePassword = async (e) => {
     e.preventDefault();
     setPwMsg({ type: "", text: "" });
 
@@ -84,7 +84,7 @@ export default function MemberProfile() {
       return;
     }
 
-    const result = changePassword(pw.current, pw.next);
+    const result = await changePassword(pw.current, pw.next);
     if (result.ok) {
       setPw({ current: "", next: "", confirm: "" });
       setPwMsg({ type: "success", text: "Password changed." });
@@ -120,7 +120,23 @@ export default function MemberProfile() {
           <section className="rounded-2xl bg-white p-6 shadow-sm">
             <h2 className="text-lg font-bold text-slate-900">Personal Information</h2>
 
-            <form onSubmit={handleProfile} className="mt-4 space-y-4">
+            <form
+              onSubmit={handleProfile}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter") return;
+                const form = e.currentTarget;
+                const inputs = Array.from(form.querySelectorAll("input, select, textarea"));
+                const currentIndex = inputs.indexOf(document.activeElement);
+                if (currentIndex === -1) return;
+                e.preventDefault();
+                if (currentIndex === inputs.length - 1) {
+                  handleProfile(e);
+                } else {
+                  inputs[currentIndex + 1].focus();
+                }
+              }}
+              className="mt-4 space-y-4"
+            >
               <Field label="Full name">
                 <InputField
                   Icon={User}
@@ -170,7 +186,23 @@ export default function MemberProfile() {
           <section className="rounded-2xl bg-white p-6 shadow-sm">
             <h2 className="text-lg font-bold text-slate-900">Change Password</h2>
 
-            <form onSubmit={handlePassword} className="mt-4 space-y-4">
+            <form
+              onSubmit={handlePassword}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter") return;
+                const form = e.currentTarget;
+                const inputs = Array.from(form.querySelectorAll("input, select, textarea"));
+                const currentIndex = inputs.indexOf(document.activeElement);
+                if (currentIndex === -1) return;
+                e.preventDefault();
+                if (currentIndex === inputs.length - 1) {
+                  handlePassword(e);
+                } else {
+                  inputs[currentIndex + 1].focus();
+                }
+              }}
+              className="mt-4 space-y-4"
+            >
               <Field label="Current password">
                 <InputField
                   Icon={Lock}

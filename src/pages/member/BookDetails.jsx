@@ -39,9 +39,9 @@ export default function BookDetails() {
       ["Pending", "Borrowed"].includes(l.status)
   );
 
-  const handleBorrow = () => {
+  const handleBorrow = async () => {
     setConfirmOpen(false);
-    const result = requestBorrow(book, user.id);
+    const result = await requestBorrow(book, user.id);
     if (!result.ok) {
       setError(result.message);
       return;

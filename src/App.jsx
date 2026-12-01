@@ -8,8 +8,14 @@ import MemberDashboard from "./pages/member/MemberDashboard";
 import MemberBooks from "./pages/member/MemberBooks";
 import MemberLoans from "./pages/member/MemberLoans";
 import MemberProfile from "./pages/member/MemberProfile";
-import { memberLinks } from "./config/navLink";
+import { memberLinks, adminLinks } from "./config/navLink";
 import BookDetails from "./pages/member/BookDetails";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminBooks from "./pages/admin/AdminBooks";
+import AdminMembers from "./pages/admin/AdminMembers";
+import AdminLoans from "./pages/admin/AdminLoans";
+import AdminSettings from "./pages/admin/AdminSettings";
+import AdminProfile from "./pages/admin/AdminProfile";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
 import BrowseBooks from "./pages/BrowseBooks";
@@ -32,6 +38,17 @@ export default function App() {
           <Route path="loans" element={<MemberLoans />} />
           <Route path="profile" element={<MemberProfile />} />
           <Route path="books/:id" element={<BookDetails />} />
+        </Route>
+      </Route>
+
+      <Route element={<ProtectedRoute role="admin" />}>
+        <Route path="/admin" element={<DashboardLayout links={adminLinks} />}>
+          <Route index element={<AdminDashboard />} />
+          <Route path="books" element={<AdminBooks />} />
+          <Route path="members" element={<AdminMembers />} />
+          <Route path="loans" element={<AdminLoans />} />
+          <Route path="settings" element={<AdminSettings />} />
+          <Route path="profile" element={<AdminProfile />} />
         </Route>
       </Route>
 

@@ -1,9 +1,27 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { loansAPI } from "../api";
 
 export const LOAN_DAYS = 14; // how long a book can be kept
 export const FINE_PER_DAY = 5; // pesos per overdue day, change as you like
 const DAY = 86400000;
+
+function normalize(loan) {
+  if (!loan) return loan;
+  return {
+    id: loan.id,
+    userId: loan.user_id,
+    bookId: loan.book_id,
+    title: loan.title,
+    author: loan.author,
+    cover: loan.cover_url || "",
+    status: loan.status,
+    requestedAt: loan.requested_at,
+    borrowedAt: loan.borrowed_at,
+    dueDate: loan.due_date,
+    returnedAt: loan.returned_at,
+    fine: loan.fine,
+  };
+}
 
 export function daysOverdue(loan, now = Date.now()) {
   if (loan.status !== "Borrowed" || !loan.dueDate) return 0;
@@ -16,90 +34,86 @@ export function displayStatus(loan) {
   return daysOverdue(loan) > 0 ? "Overdue" : loan.status;
 }
 
-// TEMPORARY: loans live in the browser until the MySQL server exists.
-export const useLoanStore = create(
-  persist(
-    (set, get) => ({
-      loans: [], // { id, userId, bookId, title, author, cover, status, requestedAt, borrowedAt, dueDate, returnedAt, fine }
+export const useLoanStore = create((set, get) => ({
+  loans: [],
 
-      // Browse Books will call this. Later: await api.post("/loans", { bookId })
-      requestBorrow: (book, userId) => {
-        const active = get().loans.some(
-          (l) =>
-            l.userId === userId &&
-            l.bookId === book.id &&
-            ["Pending", "Borrowed"].includes(l.status)
-        );
-        if (active) return { ok: false, message: "You already have this book." };
+  fetchLoans: async (params) => {
+    const result = await loansAPI.list(params);
+    const loans = (result.data || []).map(normalize);
+    set({ loans });
+    return loans;
+  },
 
-        set((s) => ({
-          loans: [
-            {
-              id: Date.now(),
-              userId,
-              bookId: book.id,
-              title: book.title,
-              author: book.author,
-              cover: book.cover || "",
-              status: "Pending",
-              requestedAt: new Date().toISOString(),
-              borrowedAt: null,
-              dueDate: null,
-              returnedAt: null,
-              fine: 0,
-            },
-            ...s.loans,
-          ],
-        }));
-        return { ok: true };
-      },
+  requestBorrow: async (book, userId) => {
+    const active = get().loans.some(
+      (l) =>
+        l.userId === userId &&
+        l.bookId === book.id &&
+        ["Pending", "Borrowed"].includes(l.status)
+    );
+    if (active) return { ok: false, message: "You already have this book." };
 
-      // Admin side will call these. Later: api.patch(`/loans/${id}`, { status })
-      approve: (id) =>
-        set((s) => ({
-          loans: s.loans.map((l) =>
-            l.id === id
-              ? {
-                  ...l,
-                  status: "Borrowed",
-                  borrowedAt: new Date().toISOString(),
-                  dueDate: new Date(Date.now() + LOAN_DAYS * DAY).toISOString(),
-                }
-              : l
-          ),
-        })),
+    try {
+      const result = await loansAPI.create({ user_id: userId, book_id: book.id });
+      const loan = normalize(result.data.loan);
+      set((s) => ({ loans: [loan, ...s.loans] }));
+      return { ok: true };
+    } catch (err) {
+      const msg = err.response?.data?.message || "Request failed.";
+      return { ok: false, message: msg };
+    }
+  },
 
-      reject: (id) =>
-        set((s) => ({
-          loans: s.loans.map((l) => (l.id === id ? { ...l, status: "Rejected" } : l)),
-        })),
+  approve: async (id) => {
+    try {
+      const result = await loansAPI.update(id, { status: "Borrowed" });
+      const loan = normalize(result.data);
+      set((s) => ({
+        loans: s.loans.map((l) => (l.id === id ? loan : l)),
+      }));
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err.response?.data?.message || "Approve failed." };
+    }
+  },
 
-      // Later: await api.patch(`/loans/${id}/return`)
-      returnBook: (id) => {
-        const loan = get().loans.find((l) => l.id === id);
-        if (!loan || loan.status !== "Borrowed") return { ok: false };
+  reject: async (id) => {
+    try {
+      const result = await loansAPI.update(id, { status: "Rejected" });
+      const loan = normalize(result.data);
+      set((s) => ({
+        loans: s.loans.map((l) => (l.id === id ? loan : l)),
+      }));
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err.response?.data?.message || "Reject failed." };
+    }
+  },
 
-        const fine = daysOverdue(loan) * FINE_PER_DAY;
-        set((s) => ({
-          loans: s.loans.map((l) =>
-            l.id === id
-              ? { ...l, status: "Returned", returnedAt: new Date().toISOString(), fine }
-              : l
-          ),
-        }));
-        return { ok: true, fine };
-      },
+  returnBook: async (id) => {
+    try {
+      const result = await loansAPI.return(id);
+      const loan = normalize(result.data.loan);
+      set((s) => ({
+        loans: s.loans.map((l) => (l.id === id ? loan : l)),
+      }));
+      return { ok: true, fine: result.data.fine };
+    } catch (err) {
+      return { ok: false, message: err.response?.data?.message || "Return failed." };
+    }
+  },
 
-      // DEV ONLY: moves the due date so you can test the overdue fine.
-      devBackdate: (id, days) =>
-        set((s) => ({
-          loans: s.loans.map((l) =>
-            l.id === id
-              ? { ...l, dueDate: new Date(Date.now() - days * DAY).toISOString() }
-              : l
-          ),
-        })),
-    }),
-    { name: "library-loans" }
-  )
-);
+  // DEV ONLY: moves the due date so you can test the overdue fine.
+  devBackdate: async (id, days) => {
+    const dueDate = new Date(Date.now() - days * DAY).toISOString();
+    try {
+      const result = await loansAPI.update(id, { status: "Borrowed", due_date: dueDate });
+      const loan = normalize(result.data);
+      set((s) => ({
+        loans: s.loans.map((l) => (l.id === id ? loan : l)),
+      }));
+    } catch (err) {
+      console.error("devBackdate failed:", err);
+    }
+  },
+}));

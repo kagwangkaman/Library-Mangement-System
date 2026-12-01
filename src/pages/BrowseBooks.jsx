@@ -71,7 +71,55 @@ function BookModal({ book, available, user, onClose }) {
 export default function BrowseBooksPage() {
   const books = useBookStore((s) => s.books);
   const loans = useLoanStore((s) => s.loans);
+  const fetchBooks = useBookStore((s) => s.fetchBooks);
+  const fetchLoans = useLoanStore((s) => s.fetchLoans);
   const user = useAuthStore((s) => s.user);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        await fetchBooks();
+        if (user) await fetchLoans({ user_id: user.id });
+      } catch (err) {
+        setError(err.message || "Failed to load books.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    loadData();
+    return () => { cancelled = true; };
+  }, [fetchBooks, fetchLoans, user]);
+
+  if (loading) {
+    return (
+      <PublicLayout>
+        <div className="py-20 text-center">
+          <p className="text-slate-500">Loading...</p>
+        </div>
+      </PublicLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <PublicLayout>
+        <div className="py-20 text-center">
+          <p className="text-red-600">{error}</p>
+          <button
+            onClick={() => { setLoading(true); window.location.reload(); }}
+            className="mt-4 rounded-xl bg-slate-800 px-4 py-2 text-white font-medium hover:bg-slate-900"
+          >
+            Retry
+          </button>
+        </div>
+      </PublicLayout>
+    );
+  }
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");

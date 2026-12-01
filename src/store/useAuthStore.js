@@ -1,69 +1,87 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { authAPI, usersAPI } from "../api";
+import { setAuthToken } from "../api/client";
 
-// TEMPORARY: accounts live in the browser until the MySQL server exists.
 export const useAuthStore = create(
   persist(
     (set, get) => ({
-      users: [
-        { id: 0, name: "Admin", email: "admin@library.com", password: "admin123", role: "admin" },
-      ],
-      user: null, // the logged-in user
+      user: null,
+      token: null,
 
-      register: ({ name, email, password }) => {
-        const taken = get().users.some((u) => u.email.toLowerCase() === email.toLowerCase());
-        if (taken) return { ok: false, message: "This email is already registered." };
-
-        set((s) => ({
-          users: [...s.users, { id: Date.now(), name, email, password, role: "member" }],
-        }));
-        return { ok: true };
+      register: async ({ name, email, password }) => {
+        try {
+          const result = await authAPI.register({ name, email, password });
+          if (result.data.ok) {
+            return { ok: true, user: result.data.user };
+          }
+          return { ok: false, message: result.data.message || "Registration failed." };
+        } catch (err) {
+          const msg = err.response?.data?.message || "Could not create your account. Please try again.";
+          return { ok: false, message: msg };
+        }
       },
 
-      login: (email, password) => {
-        const found = get().users.find(
-          (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
-        );
-        if (!found) return { ok: false, message: "Invalid email or password." };
-
-        const { password: _pw, ...safeUser } = found; // never keep the password in `user`
-        set({ user: safeUser });
-        return { ok: true, user: safeUser };
+      login: async (email, password) => {
+        try {
+          const result = await authAPI.login({ email, password });
+          const { token, user } = result.data;
+          setAuthToken(token);
+          set({ token, user });
+          return { ok: true, user };
+        } catch (err) {
+          const msg = err.response?.data?.message || "Invalid email or password.";
+          return { ok: false, message: msg };
+        }
       },
 
-      // Later: await api.put(`/users/${user.id}`, { name, email, phone })
-      updateProfile: ({ name, email, phone }) => {
-        const { user, users } = get();
+      restoreAuth: () => {
+        const { token, user } = get();
+        if (token && user) {
+          setAuthToken(token);
+        }
+      },
+
+      updateProfile: async ({ name, email, phone }) => {
+        const { user } = get();
         if (!user) return { ok: false, message: "You are not logged in." };
 
-        const taken = users.some(
-          (u) => u.id !== user.id && u.email.toLowerCase() === email.toLowerCase()
-        );
-        if (taken) return { ok: false, message: "This email is already used by another account." };
-
-        set((s) => ({
-          users: s.users.map((u) => (u.id === user.id ? { ...u, name, email, phone } : u)),
-          user: { ...s.user, name, email, phone },
-        }));
-        return { ok: true };
-      },
-
-      // Later: await api.patch(`/users/${user.id}/password`, { current, next })
-      changePassword: (current, next) => {
-        const { user, users } = get();
-        const record = users.find((u) => u.id === user?.id);
-        if (!record || record.password !== current) {
-          return { ok: false, message: "Current password is incorrect." };
+        try {
+          const result = await usersAPI.updateProfileMe({ name, email, phone });
+          set({ user: result.data.user });
+          return { ok: true };
+        } catch (err) {
+          const msg = err.response?.data?.message || "Profile update failed.";
+          return { ok: false, message: msg };
         }
-
-        set((s) => ({
-          users: s.users.map((u) => (u.id === record.id ? { ...u, password: next } : u)),
-        }));
-        return { ok: true };
       },
 
-      logout: () => set({ user: null }),
+      changePassword: async (current, next) => {
+        const { user } = get();
+        if (!user) return { ok: false, message: "You are not logged in." };
+
+        try {
+          await usersAPI.changePasswordMe({ current, next });
+          return { ok: true };
+        } catch (err) {
+          const msg = err.response?.data?.message || "Current password is incorrect.";
+          return { ok: false, message: msg };
+        }
+      },
+
+      logout: () => {
+        setAuthToken(null);
+        set({ token: null, user: null });
+      },
     }),
-    { name: "library-auth" }
+    {
+      name: "library-auth",
+      partialize: (state) => ({ token: state.token, user: state.user }),
+      onRehydrateStorage: () => (state) => {
+        if (state?.token) {
+          setAuthToken(state.token);
+        }
+      },
+    }
   )
 );

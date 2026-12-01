@@ -26,7 +26,7 @@ export default function ContactPage() {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -39,15 +39,19 @@ export default function ContactPage() {
       return;
     }
 
-    // Later: await api.post("/messages", form)
-    send({
+    const result = await send({
       name: form.name.trim(),
       email: form.email.trim(),
       subject: form.subject.trim(),
       message: form.message.trim(),
     });
-    setForm({ name: "", email: "", subject: "", message: "" });
-    setSent(true);
+
+    if (result.ok) {
+      setForm({ name: "", email: "", subject: "", message: "" });
+      setSent(true);
+    } else {
+      setError(result.message || "Failed to send message.");
+    }
   };
 
   return (
@@ -71,7 +75,23 @@ export default function ContactPage() {
         </div>
 
         {/* form */}
-        <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
+        <form
+          onSubmit={handleSubmit}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            const form = e.currentTarget;
+            const inputs = Array.from(form.querySelectorAll("input, select, textarea"));
+            const currentIndex = inputs.indexOf(document.activeElement);
+            if (currentIndex === -1) return;
+            e.preventDefault();
+            if (currentIndex === inputs.length - 1) {
+              handleSubmit(e);
+            } else {
+              inputs[currentIndex + 1].focus();
+            }
+          }}
+          className="space-y-4 rounded-2xl bg-white p-6 shadow-sm"
+        >
           <h2 className="text-xl font-bold text-slate-900">Send a message</h2>
 
           <div className="grid gap-4 sm:grid-cols-2">

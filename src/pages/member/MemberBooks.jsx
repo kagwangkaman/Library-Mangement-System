@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import BookCard from "../../components/member/BookCard";
@@ -8,8 +8,29 @@ import { useLoanStore } from "../../store/useLoanStore";
 export default function MemberBooks() {
   const books = useBookStore((s) => s.books);
   const loans = useLoanStore((s) => s.loans);
+  const fetchBooks = useBookStore((s) => s.fetchBooks);
+  const fetchLoans = useLoanStore((s) => s.fetchLoans);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // the topbar search box sets ?q=
+  useEffect(() => {
+    let cancelled = false;
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        await fetchBooks();
+        await fetchLoans();
+      } catch (err) {
+        setError(err.message || "Failed to load books.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    loadData();
+    return () => { cancelled = true; };
+  }, [fetchBooks, fetchLoans]);
+
   const [params, setParams] = useSearchParams();
   const q = (params.get("q") || "").trim().toLowerCase();
 
@@ -33,6 +54,28 @@ export default function MemberBooks() {
   );
 
   const clearSearch = () => setParams({});
+
+  if (loading) {
+    return (
+      <div className="py-20 text-center">
+        <p className="text-slate-500">Loading...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="py-20 text-center">
+        <p className="text-red-600">{error}</p>
+        <button
+          onClick={() => { setLoading(true); window.location.reload(); }}
+          className="mt-4 rounded-xl bg-slate-800 px-4 py-2 text-white font-medium hover:bg-slate-900"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
