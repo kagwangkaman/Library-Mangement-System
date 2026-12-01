@@ -155,14 +155,16 @@ export async function initDB() {
   await sqlReady;
 
   if (DATABASE_URL) {
-    // Online mode: Supabase PostgreSQL
-    usePostgres = true;
-    pgPool = new Pool({
+    // Online mode: Supabase PostgreSQL (force IPv4 to avoid Render ENETUNREACH)
+    const pgConfig = {
       connectionString: DATABASE_URL,
       ssl: { rejectUnauthorized: false },
-    });
+    };
+    // Force IPv4 only
+    pgConfig.family = 4;
 
     try {
+      pgPool = new Pool(pgConfig);
       await pgPool.query(SCHEMA_POSTGRES);
 
       // Seed admin if not exists
@@ -193,12 +195,17 @@ export async function initDB() {
         await pgPool.query("INSERT INTO settings (key, value) VALUES ($1, $2)", ["fine_per_day", "5"]);
       }
 
+      usePostgres = true;
       console.log("PostgreSQL (Supabase) database initialized");
     } catch (err) {
-      console.error("PostgreSQL init error:", err);
-      throw err;
+      console.error("PostgreSQL init failed, falling back to SQLite:", err.message);
+      pgPool = null;
+      usePostgres = false;
+      // Fall through to SQLite
     }
-  } else {
+  }
+
+  if (!usePostgres) {
     // Offline mode: SQLite file
     usePostgres = false;
     const exists = fs.existsSync(DB_PATH);
