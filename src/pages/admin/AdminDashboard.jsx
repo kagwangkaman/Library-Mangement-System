@@ -4,6 +4,7 @@ import { useAuthStore } from "../../store/useAuthStore";
 import { reportsAPI } from "../../api";
 import { useLoanStore } from "../../store/useLoanStore";
 import { useBookStore } from "../../store/useBookStore";
+import PageSkeleton from "../../components/common/PageSkeleton";
 
 const statCards = [
   { Icon: BookOpen, label: "Total Books", key: "total_books", tone: "slate" },
@@ -16,20 +17,31 @@ const statCards = [
 export default function AdminDashboard() {
   const [reports, setReports] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    reportsAPI.get().then((r) => {
-      setReports(r.data);
-      setLoading(false);
-    });
+    let active = true;
+    reportsAPI.get()
+      .then((r) => {
+        if (active) setReports(r.data);
+      })
+      .catch((err) => {
+        if (active) setError(err.response?.data?.message || "Could not load dashboard data.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (loading) {
-    return (
-      <div className="py-10 text-center">
-        <p className="text-slate-500">Loading dashboard...</p>
-      </div>
-    );
+    return <PageSkeleton />;
+  }
+
+  if (error) {
+    return <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>;
   }
 
   return (

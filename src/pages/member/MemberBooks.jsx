@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import BookCard from "../../components/member/BookCard";
+import PageSkeleton from "../../components/common/PageSkeleton";
 import { useBookStore, availableCopies } from "../../store/useBookStore";
 import { useLoanStore } from "../../store/useLoanStore";
 
@@ -56,11 +57,7 @@ export default function MemberBooks() {
   const clearSearch = () => setParams({});
 
   if (loading) {
-    return (
-      <div className="py-20 text-center">
-        <p className="text-slate-500">Loading...</p>
-      </div>
-    );
+    return <PageSkeleton />;
   }
 
   if (error) {

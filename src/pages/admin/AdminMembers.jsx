@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Search, UserPlus } from "lucide-react";
 import { usersAPI } from "../../api";
 import { useAuthStore } from "../../store/useAuthStore";
+import PageSkeleton from "../../components/common/PageSkeleton";
 
 export default function AdminMembers() {
   const [members, setMembers] = useState([]);
@@ -64,11 +65,7 @@ export default function AdminMembers() {
   };
 
   if (loading) {
-    return (
-      <div className="py-10 text-center">
-        <p className="text-slate-500">Loading members...</p>
-      </div>
-    );
+    return <PageSkeleton />;
   }
 
   return (

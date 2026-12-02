@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { useBookStore } from "../../store/useBookStore";
 import { useAuthStore } from "../../store/useAuthStore";
 import ConfirmModal from "../../components/common/ConfirmModal";
+import PageSkeleton from "../../components/common/PageSkeleton";
 
 function formatYear(y) {
   return y ? String(y) : "-";
@@ -23,9 +24,20 @@ export default function AdminBooks() {
   const [pendingDelete, setPendingDelete] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [msg, setMsg] = useState({ type: "", text: "" });
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchBooks();
+    let active = true;
+    fetchBooks()
+      .catch((err) => {
+        if (active) setMsg({ type: "error", text: err.response?.data?.message || "Failed to load books." });
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [fetchBooks]);
 
   const categories = ["Technology", "Self-Help", "Fiction", "Science Fiction", "Science", "History", "Business", "Fantasy"];
@@ -69,6 +81,8 @@ export default function AdminBooks() {
       setPendingDelete(null);
     }
   };
+
+  if (loading) return <PageSkeleton />;
 
   return (
     <div className="space-y-5">

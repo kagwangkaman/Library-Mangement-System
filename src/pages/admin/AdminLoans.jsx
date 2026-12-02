@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLoanStore } from "../../store/useLoanStore";
 import { useAuthStore } from "../../store/useAuthStore";
 import { reportsAPI } from "../../api";
+import PageSkeleton from "../../components/common/PageSkeleton";
 
 const TABS = ["All", "Pending", "Borrowed", "Returned", "Overdue"];
 
@@ -27,10 +28,22 @@ export default function AdminLoans() {
   const returnBook = useLoanStore((s) => s.returnBook);
   const [tab, setTab] = useState("All");
   const [acting, setActing] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState({ type: "", text: "" });
 
   useEffect(() => {
-    if (user) fetchLoans();
+    if (!user) return undefined;
+    let active = true;
+    fetchLoans()
+      .catch((err) => {
+        if (active) setMsg({ type: "error", text: err.response?.data?.message || "Could not load loans." });
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [user, fetchLoans]);
 
   const loans = useMemo(
@@ -76,6 +89,8 @@ export default function AdminLoans() {
       setActing(null);
     }
   };
+
+  if (loading) return <PageSkeleton />;
 
   return (
     <div className="space-y-5">

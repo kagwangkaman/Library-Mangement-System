@@ -6,6 +6,7 @@ import StatCard from "../../components/member/StatCard";
 import LoansTable from "../../components/member/LoansTable";
 import DueReminderCard from "../../components/member/DueReminderCard";
 import RecommendedBooks from "../../components/member/RecommendedBooks";
+import PageSkeleton from "../../components/common/PageSkeleton";
 import { useAuthStore } from "../../store/useAuthStore";
 import { useBookStore, availableCopies } from "../../store/useBookStore";
 import { useLoanStore, displayStatus, daysOverdue } from "../../store/useLoanStore";
@@ -107,11 +108,7 @@ export default function MemberDashboard() {
   }, [books, allLoans, myLoans]);
 
   if (loading) {
-    return (
-      <div className="py-20 text-center">
-        <p className="text-slate-500">Loading...</p>
-      </div>
-    );
+    return <PageSkeleton />;
   }
 
   if (error) {

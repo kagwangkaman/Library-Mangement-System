@@ -1,9 +1,9 @@
 export default function PageSkeleton() {
   return (
-    <main
+    <div
       role="status"
-      aria-label="Loading page"
-      className="min-h-screen bg-slate-100 p-6 sm:p-10"
+      aria-label="Loading portal section"
+      className="space-y-5 py-5"
     >
       <div className="mx-auto max-w-6xl animate-pulse space-y-6">
         <div className="h-8 w-56 rounded-lg bg-slate-200" />
@@ -20,7 +20,7 @@ export default function PageSkeleton() {
           ))}
         </div>
       </div>
-      <span className="sr-only">Loading page content…</span>
-    </main>
+      <span className="sr-only">Loading portal section…</span>
+    </div>
   );
 }

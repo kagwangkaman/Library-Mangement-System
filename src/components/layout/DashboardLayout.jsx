@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import { useAuthStore } from "../../store/useAuthStore";
+import PageSkeleton from "../common/PageSkeleton";
 
 export default function DashboardLayout({ links }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -21,7 +22,9 @@ export default function DashboardLayout({ links }) {
           profilePath={user?.role === "admin" ? "/admin/profile" : "/member/profile"}
         />
         <main className="px-4 pb-10 sm:px-6">
-          <Outlet />
+          <Suspense fallback={<PageSkeleton />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>
