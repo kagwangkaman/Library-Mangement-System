@@ -25,6 +25,7 @@ const PORT = process.env.PORT || 5000;
 const allowedOrigins = [
   "https://library-mangement-system-ivory.vercel.app",
   "https://library-mangement-system-pqqowpwph-jimrie-parado.vercel.app",
+  "https://library-mangement-system-3eq2.onrender.com",
   process.env.CORS_ORIGIN,
 ].filter(Boolean);
 
