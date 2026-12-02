@@ -29,7 +29,7 @@ const formatDate = (d) =>
 
 const peso = (n) => `₱${n.toLocaleString()}`;
 
-export default function MemberLoans() {
+export default function MemberLoans({ finesOnly = false }) {
   const user = useAuthStore((s) => s.user);
   const allLoans = useLoanStore((s) => s.loans);
   const returnBook = useLoanStore((s) => s.returnBook);
@@ -97,7 +97,12 @@ export default function MemberLoans() {
     return c;
   }, [loans]);
 
-  const visible = tab === "All" ? loans : loans.filter((l) => displayStatus(l) === tab);
+  const visible = finesOnly
+    ? loans.filter((loan) => loan.status === "Returned" && loan.fine > 0)
+    : tab === "All"
+      ? loans
+      : loans.filter((loan) => displayStatus(loan) === tab);
+  const columnCount = finesOnly ? 4 : 6;
 
   const returningFine = returning ? daysOverdue(returning) * FINE_PER_DAY : 0;
 
@@ -146,13 +151,15 @@ export default function MemberLoans() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">My Borrowed Books</h1>
-        <p className="text-slate-600">Track your requests, due dates and returns.</p>
+        <h1 className="text-2xl font-bold text-slate-900">{finesOnly ? "My Fines" : "My Borrowed Books"}</h1>
+        <p className="text-slate-600">
+          {finesOnly ? "Review fines for returned books and record demo payments." : "Track your requests, due dates and returns."}
+        </p>
       </div>
 
       {offlineMode && (
         <p role="status" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Offline mode: showing saved loan information. Demo payments are saved on this device and will sync when your connection returns.
+          Offline mode: showing saved {finesOnly ? "fine" : "loan"} information. Demo payments are saved on this device and will sync when your connection returns.
         </p>
       )}
 
@@ -174,33 +181,43 @@ export default function MemberLoans() {
       )}
 
       <section className="rounded-2xl bg-white p-5 shadow-sm">
-        {/* status tabs */}
-        <div className="flex flex-wrap gap-2">
-          {TABS.map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-                tab === t
-                  ? "bg-slate-800 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              {t} <span className="opacity-70">({counts[t]})</span>
-            </button>
-          ))}
-        </div>
+        {!finesOnly && (
+          <div className="flex flex-wrap gap-2">
+            {TABS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTab(t)}
+                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+                  tab === t
+                    ? "bg-slate-800 text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                {t} <span className="opacity-70">({counts[t]})</span>
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[44rem] text-left text-sm">
+          <table className={`w-full ${finesOnly ? "min-w-[32rem]" : "min-w-[44rem]"} text-left text-sm`}>
             <thead className="bg-slate-100 text-slate-600">
               <tr>
                 <th className="rounded-l-lg px-3 py-2.5 font-medium">Book</th>
-                <th className="px-3 py-2.5 font-medium">Requested</th>
-                <th className="px-3 py-2.5 font-medium">Borrowed</th>
-                <th className="px-3 py-2.5 font-medium">Due Date</th>
-                <th className="px-3 py-2.5 font-medium">Status</th>
+                {finesOnly ? (
+                  <>
+                    <th className="px-3 py-2.5 font-medium">Fine</th>
+                    <th className="px-3 py-2.5 font-medium">Payment Status</th>
+                  </>
+                ) : (
+                  <>
+                    <th className="px-3 py-2.5 font-medium">Requested</th>
+                    <th className="px-3 py-2.5 font-medium">Borrowed</th>
+                    <th className="px-3 py-2.5 font-medium">Due Date</th>
+                    <th className="px-3 py-2.5 font-medium">Status</th>
+                  </>
+                )}
                 <th className="rounded-r-lg px-3 py-2.5 text-right font-medium">Action</th>
               </tr>
             </thead>
@@ -208,26 +225,28 @@ export default function MemberLoans() {
               {loading ? (
                 [0, 1, 2].map((row) => (
                   <tr key={row} className="animate-pulse">
-                    <td colSpan={6} className="px-3 py-5">
+                    <td colSpan={columnCount} className="px-3 py-5">
                       <div className="h-5 rounded bg-slate-100" />
                     </td>
                   </tr>
                 ))
               ) : loadError ? (
                 <tr>
-                  <td colSpan={6} className="px-3 py-12 text-center text-slate-500">
-                    Your loan records could not be displayed.
+                  <td colSpan={columnCount} className="px-3 py-12 text-center text-slate-500">
+                    {finesOnly ? "Your fine records could not be displayed." : "Your loan records could not be displayed."}
                   </td>
                 </tr>
               ) : visible.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-3 py-12 text-center">
+                  <td colSpan={columnCount} className="px-3 py-12 text-center">
                     <p className="text-slate-500">
-                      {loans.length === 0
-                        ? "You haven't borrowed any books yet."
-                        : `No ${tab.toLowerCase()} books.`}
+                      {finesOnly
+                        ? "You don't have any fines for returned books."
+                        : loans.length === 0
+                          ? "You haven't borrowed any books yet."
+                          : `No ${tab.toLowerCase()} books.`}
                     </p>
-                    {loans.length === 0 && (
+                    {!finesOnly && loans.length === 0 && (
                       <Link
                         to="/member/books"
                         className="mt-3 inline-flex items-center gap-2 rounded-xl bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900"
@@ -259,38 +278,62 @@ export default function MemberLoans() {
                           </span>
                         </div>
                       </td>
-                      <td className="px-3 py-3 text-slate-700">{formatDate(loan.requestedAt)}</td>
-                      <td className="px-3 py-3 text-slate-700">{formatDate(loan.borrowedAt)}</td>
-                      <td className="px-3 py-3 text-slate-700">{formatDate(loan.dueDate)}</td>
-                      <td className="px-3 py-3">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                            statusStyles[status] || "bg-slate-200 text-slate-600"
-                          }`}
-                        >
-                          {status}
-                        </span>
-                        {status === "Overdue" && (
-                          <p className="mt-1 text-xs text-red-600">
-                            {overdueDays} day{overdueDays > 1 ? "s" : ""} late · {peso(overdueDays * FINE_PER_DAY)}
-                          </p>
-                        )}
-                        {status === "Returned" && loan.fine > 0 && (
-                          <p className={`mt-1 text-xs ${loan.finePaid ? "text-green-700" : "text-red-600"}`}>
-                            Fine: {peso(loan.fine)} · {
-                              loan.finePaymentPendingSync
-                                ? "Paid (Demo · pending sync)"
-                                : loan.finePaid
-                                  ? "Paid (Demo)"
-                                  : "Unpaid"
-                            }
-                            {loan.finePaidAt && ` on ${formatDate(loan.finePaidAt)}`}
-                          </p>
-                        )}
-                        {status === "Pending" && (
-                          <p className="mt-1 text-xs text-slate-500">Waiting for approval · You can cancel this request</p>
-                        )}
-                      </td>
+                      {finesOnly ? (
+                        <>
+                          <td className="px-3 py-3 font-semibold text-slate-900">{peso(loan.fine)}</td>
+                          <td className="px-3 py-3">
+                            <span
+                              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                                loan.finePaymentPendingSync
+                                  ? "bg-amber-100 text-amber-700"
+                                  : loan.finePaid
+                                    ? "bg-green-100 text-green-700"
+                                    : "bg-red-100 text-red-700"
+                              }`}
+                            >
+                              {loan.finePaymentPendingSync ? "Pending sync" : loan.finePaid ? "Paid (Demo)" : "Unpaid"}
+                            </span>
+                            {loan.finePaidAt && (
+                              <p className="mt-1 text-xs text-slate-500">{formatDate(loan.finePaidAt)}</p>
+                            )}
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="px-3 py-3 text-slate-700">{formatDate(loan.requestedAt)}</td>
+                          <td className="px-3 py-3 text-slate-700">{formatDate(loan.borrowedAt)}</td>
+                          <td className="px-3 py-3 text-slate-700">{formatDate(loan.dueDate)}</td>
+                          <td className="px-3 py-3">
+                            <span
+                              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                                statusStyles[status] || "bg-slate-200 text-slate-600"
+                              }`}
+                            >
+                              {status}
+                            </span>
+                            {status === "Overdue" && (
+                              <p className="mt-1 text-xs text-red-600">
+                                {overdueDays} day{overdueDays > 1 ? "s" : ""} late · {peso(overdueDays * FINE_PER_DAY)}
+                              </p>
+                            )}
+                            {status === "Returned" && loan.fine > 0 && (
+                              <p className={`mt-1 text-xs ${loan.finePaid ? "text-green-700" : "text-red-600"}`}>
+                                Fine: {peso(loan.fine)} · {
+                                  loan.finePaymentPendingSync
+                                    ? "Paid (Demo · pending sync)"
+                                    : loan.finePaid
+                                      ? "Paid (Demo)"
+                                      : "Unpaid"
+                                }
+                                {loan.finePaidAt && ` on ${formatDate(loan.finePaidAt)}`}
+                              </p>
+                            )}
+                            {status === "Pending" && (
+                              <p className="mt-1 text-xs text-slate-500">Waiting for approval · You can cancel this request</p>
+                            )}
+                          </td>
+                        </>
+                      )}
                       <td className="px-3 py-3 text-right">
                         {canCancel && (
                           <button
