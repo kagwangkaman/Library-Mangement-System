@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <rect width="360" height="540" fill="#182c3f"/>
+  <circle cx="235" cy="145" r="72" fill="#f5c46b"/>
+  <path d="M0 285q84-97 175-8t185-14v277H0Z" fill="#c98142"/>
+  <path d="M0 360q118-105 208-4t152-25v209H0Z" fill="#a75e38"/>
+  <path d="M0 430q100-60 191 6t169-21v125H0Z" fill="#713f37"/>
+  <g fill="#f6ddb1" opacity=".75">
+    <circle cx="63" cy="103" r="2"/><circle cx="106" cy="159" r="2"/>
+    <circle cx="302" cy="79" r="2"/><circle cx="307" cy="218" r="2"/>
+  </g>
+  <text x="30" y="444" fill="#fff2d5" font-family="Georgia,serif" font-size="52" font-weight="700" letter-spacing="7">DUNE</text>
+  <text x="33" y="481" fill="#f0c58e" font-family="Arial,sans-serif" font-size="12" letter-spacing="3">DESERT • DESTINY • SURVIVAL</text>
+</svg>

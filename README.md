@@ -110,7 +110,7 @@ The server binds to `0.0.0.0:5000`, reachable from any device on the same Wi-Fi.
 
 - **File:** `library.sqlite` (project root, created on first server run)
 - **Persistence:** Survives server restarts — does **not** auto-reset
-- **Seed data:** 1 admin + 12 general books + 10 original Philippine folklore stories + default settings (14-day loan, ₱5/day fine). Demo mode also seeds 10 fictitious members and sample loan/fine scenarios.
+- **Seed data:** 1 admin + 12 general books with original local cover art + 10 original Philippine folklore stories + default settings (14-day loan, ₱5/day fine). Demo mode also seeds 10 fictitious members and sample loan/fine scenarios.
 - **Reset:** Delete `library.sqlite` and restart the server to regenerate from seed
 
 ---

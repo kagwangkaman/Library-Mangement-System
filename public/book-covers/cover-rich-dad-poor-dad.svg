@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <rect width="360" height="540" fill="#e8e2d4"/>
+  <path d="M0 0h180v540H0Z" fill="#284c55"/>
+  <path d="M180 0h180v540H180Z" fill="#c8934e"/>
+  <circle cx="95" cy="168" r="54" fill="#d5c28d"/>
+  <circle cx="265" cy="168" r="54" fill="#f2d284"/>
+  <path d="M52 280h86v76H52zM222 280h86v76h-86z" fill="none" stroke="#f6eed9" stroke-width="6"/>
+  <path d="M180 0v540" stroke="#f6eed9" stroke-width="4"/>
+  <path d="M0 390h360v150H0Z" fill="#f3eddf"/>
+  <text x="27" y="432" fill="#26383c" font-family="Georgia,serif" font-size="29" font-weight="700">RICH DAD</text>
+  <text x="27" y="472" fill="#26383c" font-family="Georgia,serif" font-size="29" font-weight="700">POOR DAD</text>
+  <text x="29" y="506" fill="#75654c" font-family="Arial,sans-serif" font-size="11" letter-spacing="2">MONEY • MINDSET • CHOICE</text>
+</svg>

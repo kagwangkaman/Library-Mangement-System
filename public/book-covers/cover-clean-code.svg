@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <rect width="360" height="540" fill="#132a3a"/>
+  <path d="M0 370 360 170v370H0Z" fill="#1e4652"/>
+  <g fill="none" stroke="#9fe3c7" stroke-width="8" opacity=".8">
+    <path d="m75 150 42 38-42 38M285 150l-42 38 42 38M153 244l54-112"/>
+  </g>
+  <g stroke="#d4efe2" stroke-width="3" opacity=".4">
+    <path d="M52 300h256M52 322h210M52 344h238"/>
+  </g>
+  <text x="34" y="426" fill="#fffdf5" font-family="Georgia,serif" font-size="35" font-weight="700">CLEAN</text>
+  <text x="34" y="468" fill="#fffdf5" font-family="Georgia,serif" font-size="35" font-weight="700">CODE</text>
+  <text x="36" y="503" fill="#b9d1c9" font-family="Arial,sans-serif" font-size="12" letter-spacing="3">CRAFT • CLARITY • CARE</text>
+</svg>

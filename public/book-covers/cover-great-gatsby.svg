@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <rect width="360" height="540" fill="#103d4a"/>
+  <path d="M0 55h360M0 82h360" stroke="#d8b568" stroke-width="3" opacity=".7"/>
+  <circle cx="180" cy="205" r="105" fill="#d9b866"/>
+  <circle cx="180" cy="205" r="82" fill="#103d4a"/>
+  <g fill="none" stroke="#d9b866" stroke-width="4">
+    <path d="M180 94v222M69 205h222M102 127l156 156M258 127 102 283"/>
+    <path d="M0 330h360M0 350h360"/>
+  </g>
+  <path d="M0 372h360v168H0Z" fill="#092b36"/>
+  <text x="28" y="420" fill="#f8f0d7" font-family="Georgia,serif" font-size="28" font-weight="700">THE GREAT</text>
+  <text x="28" y="462" fill="#f8f0d7" font-family="Georgia,serif" font-size="36" font-weight="700">GATSBY</text>
+  <text x="30" y="500" fill="#d9b866" font-family="Arial,sans-serif" font-size="12" letter-spacing="3">A JAZZ AGE STORY</text>
+</svg>

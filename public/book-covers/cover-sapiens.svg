@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <rect width="360" height="540" fill="#d9b88c"/>
+  <path d="M0 0h360v338H0Z" fill="#7f5038"/>
+  <path d="M25 35h310v270H25Z" fill="#453a34"/>
+  <path d="M75 240c-27-67 13-118 50-100 31 16 22 59 12 77-11 20-12 33-7 54H93c3-12-2-20-18-31Z" fill="#dfb780"/>
+  <path d="M199 249c-24-54 9-107 44-88 30 17 20 52 11 72-9 18-11 34-7 52h-39c3-15 0-23-9-36Z" fill="#dfb780"/>
+  <g fill="#e2c89d">
+    <circle cx="72" cy="69" r="3"/><circle cx="285" cy="58" r="2"/>
+    <circle cx="296" cy="286" r="3"/><circle cx="54" cy="274" r="2"/>
+  </g>
+  <path d="M0 350h360v190H0Z" fill="#efe0c2"/>
+  <text x="29" y="430" fill="#503b2e" font-family="Georgia,serif" font-size="52" font-weight="700">SAPIENS</text>
+  <text x="32" y="477" fill="#806147" font-family="Arial,sans-serif" font-size="12" letter-spacing="3">A STORY OF HUMANKIND</text>
+</svg>

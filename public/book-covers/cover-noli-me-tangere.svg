@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <rect width="360" height="540" fill="#e5d5ad"/>
+  <path d="M0 0h360v343H0Z" fill="#61745b"/>
+  <path d="M55 92h250v250H55Z" fill="#c4a676"/>
+  <path d="M91 125h178v217H91Z" fill="#483c32"/>
+  <path d="M112 151h136v191H112Z" fill="#b98f5a"/>
+  <path d="M138 190h84v152h-84Z" fill="#322e2a"/>
+  <circle cx="180" cy="264" r="7" fill="#e5d5ad"/>
+  <g stroke="#e5d5ad" stroke-width="5" opacity=".85">
+    <path d="M74 113v212M286 113v212M66 110h228M66 330h228"/>
+  </g>
+  <path d="M0 366h360v174H0Z" fill="#f2e7ca"/>
+  <text x="29" y="433" fill="#44392f" font-family="Georgia,serif" font-size="35" font-weight="700">NOLI ME</text>
+  <text x="29" y="477" fill="#44392f" font-family="Georgia,serif" font-size="35" font-weight="700">TANGERE</text>
+  <text x="31" y="510" fill="#7b684d" font-family="Arial,sans-serif" font-size="12" letter-spacing="2">A FILIPINO CLASSIC</text>
+</svg>

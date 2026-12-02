@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { loansAPI } from "../api/index.js";
+import { defaultBookCover } from "../utils/bookCovers";
 
 export const LOAN_DAYS = 14; // how long a book can be kept
 export const FINE_PER_DAY = 5; // pesos per overdue day, change as you like
@@ -72,7 +73,7 @@ function normalize(loan) {
     bookId: loan.book_id,
     title: loan.title,
     author: loan.author,
-    cover: loan.cover_url || loan.coverUrl || loan.cover || "",
+    cover: loan.cover_url || loan.coverUrl || loan.cover || defaultBookCover(loan.title),
     status: loan.status,
     requestedAt: loan.requested_at,
     borrowedAt: loan.borrowed_at,

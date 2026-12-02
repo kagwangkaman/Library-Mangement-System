@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <rect width="360" height="540" fill="#f3c75e"/>
+  <circle cx="280" cy="112" r="72" fill="#f8dfa0"/>
+  <path d="M0 338h82v-44h70v-54h68v-60h70v-50h70v410H0Z" fill="#36594c"/>
+  <path d="M0 394h360v146H0Z" fill="#243f38"/>
+  <g fill="#eaf0d7">
+    <circle cx="89" cy="280" r="10"/><circle cx="159" cy="226" r="10"/>
+    <circle cx="227" cy="166" r="10"/><circle cx="295" cy="116" r="10"/>
+  </g>
+  <text x="28" y="433" fill="#fff9e9" font-family="Georgia,serif" font-size="31" font-weight="700">ATOMIC</text>
+  <text x="28" y="472" fill="#fff9e9" font-family="Georgia,serif" font-size="31" font-weight="700">HABITS</text>
+  <text x="30" y="506" fill="#d3dfc5" font-family="Arial,sans-serif" font-size="12" letter-spacing="2">SMALL STEPS, DAILY</text>
+</svg>

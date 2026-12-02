@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <rect width="360" height="540" fill="#173a45"/>
+  <path d="M0 0h360v316H0Z" fill="#24565a"/>
+  <circle cx="279" cy="92" r="64" fill="#d5aa62" opacity=".85"/>
+  <path d="M42 180h276v155H42z" rx="8" fill="#101d27"/>
+  <path d="M57 196h246v123H57z" fill="#1a3440"/>
+  <g stroke="#91d0ad" stroke-width="4" opacity=".9">
+    <path d="M81 221h111M81 242h170M81 263h133M81 284h151"/>
+  </g>
+  <path d="M20 339h320l-28 29H48Z" fill="#d9b16c"/>
+  <path d="M0 390h360v150H0Z" fill="#102c34"/>
+  <text x="25" y="432" fill="#fff6e2" font-family="Georgia,serif" font-size="28" font-weight="700">THE PRAGMATIC</text>
+  <text x="25" y="472" fill="#fff6e2" font-family="Georgia,serif" font-size="32" font-weight="700">PROGRAMMER</text>
+  <text x="27" y="507" fill="#a9d2b4" font-family="Arial,sans-serif" font-size="11" letter-spacing="2">TOOLS • CRAFT • THINKING</text>
+</svg>

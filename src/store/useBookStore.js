@@ -1,11 +1,12 @@
 import { create } from "zustand";
 import { booksAPI } from "../api";
+import { defaultBookCover } from "../utils/bookCovers";
 
 function normalizeBook(book) {
   const copies = book.copies ?? 1;
   return {
     ...book,
-    cover: book.cover ?? book.cover_url ?? book.coverUrl ?? "",
+    cover: book.cover || book.cover_url || book.coverUrl || defaultBookCover(book.title),
     copies,
     available: book.available ?? copies,
   };

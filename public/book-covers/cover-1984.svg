@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <rect width="360" height="540" fill="#241f26"/>
+  <path d="M0 0h360v310H0Z" fill="#922f36"/>
+  <circle cx="181" cy="167" r="82" fill="#e4d7b6"/>
+  <circle cx="181" cy="167" r="62" fill="#922f36"/>
+  <circle cx="181" cy="167" r="15" fill="#241f26"/>
+  <path d="M0 322h360v218H0Z" fill="#17181e"/>
+  <g fill="#34343a">
+    <path d="M20 276h42v106H20zM77 245h48v137H77zM142 288h57v94h-57zM214 232h40v150h-40zM270 263h68v119h-68z"/>
+  </g>
+  <text x="32" y="444" fill="#f5eddd" font-family="Georgia,serif" font-size="55" font-weight="700">1984</text>
+  <text x="35" y="486" fill="#cfb9a2" font-family="Arial,sans-serif" font-size="12" letter-spacing="3">A WATCHFUL WORLD</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <rect width="360" height="540" fill="#102b37"/>
+  <circle cx="281" cy="95" r="49" fill="#f2dca0"/>
+  <path d="M0 290 80 165l54 87 76-138 108 176 42-58v308H0Z" fill="#44676b"/>
+  <path d="m0 344 93-91 70 84 78-99 119 117v187H0Z" fill="#284b50"/>
+  <path d="M0 413q102-53 180 5t180-11v127H0Z" fill="#1a3b3e"/>
+  <path d="M144 319q0-34 36-34t36 34v35h-72Z" fill="#d6b273"/>
+  <circle cx="180" cy="336" r="7" fill="#314137"/>
+  <text x="32" y="430" fill="#f5ecd0" font-family="Georgia,serif" font-size="48" font-weight="700">THE HOBBIT</text>
+  <text x="34" y="476" fill="#c6d0a6" font-family="Arial,sans-serif" font-size="12" letter-spacing="3">A JOURNEY BEGINS</text>
+</svg>

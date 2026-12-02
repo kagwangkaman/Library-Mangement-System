@@ -151,18 +151,18 @@ CREATE TABLE IF NOT EXISTS fine_payments (
 `;
 
 const SEED_BOOKS = [
-  { title: "Clean Code", author: "Robert C. Martin", category: "Technology", copies: 3, year: 2008, description: "A handbook of agile software craftsmanship that shows how to write code that is easy to read and maintain." },
-  { title: "Atomic Habits", author: "James Clear", category: "Self-Help", copies: 4, year: 2018, description: "A practical guide to building good habits and breaking bad ones through small, steady changes." },
-  { title: "The Great Gatsby", author: "F. Scott Fitzgerald", category: "Fiction", copies: 2, year: 1925, description: "A story of wealth, love and the American dream in the Jazz Age." },
-  { title: "Dune", author: "Frank Herbert", category: "Science Fiction", copies: 2, year: 1965, description: "On the desert planet Arrakis, a young heir is drawn into a struggle over the most valuable resource in the universe." },
-  { title: "Project Hail Mary", author: "Andy Weir", category: "Science Fiction", copies: 1, year: 2021, description: "A lone astronaut wakes up on a spaceship with no memory and must save humanity." },
-  { title: "1984", author: "George Orwell", category: "Fiction", copies: 3, year: 1949, description: "A classic novel about surveillance, propaganda and the loss of individual freedom." },
-  { title: "A Brief History of Time", author: "Stephen Hawking", category: "Science", copies: 2, year: 1988, description: "An accessible tour of black holes, the Big Bang and the nature of time." },
-  { title: "Sapiens", author: "Yuval Noah Harari", category: "History", copies: 3, year: 2011, description: "A sweeping history of humankind, from early humans to the modern age." },
-  { title: "The Pragmatic Programmer", author: "Andrew Hunt and David Thomas", category: "Technology", copies: 2, year: 1999, description: "Practical advice for developers on tools, habits and ways of thinking." },
-  { title: "Noli Me Tangere", author: "Jose Rizal", category: "Fiction", copies: 5, year: 1887, description: "Rizal's novel about colonial Philippine society and the need for reform." },
-  { title: "Rich Dad Poor Dad", author: "Robert T. Kiyosaki", category: "Business", copies: 3, year: 1997, description: "Lessons on money and investing drawn from two very different father figures." },
-  { title: "The Hobbit", author: "J.R.R. Tolkien", category: "Fantasy", copies: 3, year: 1937, description: "Bilbo Baggins leaves his quiet home for an adventure with dwarves and a dragon." },
+  { title: "Clean Code", author: "Robert C. Martin", category: "Technology", copies: 3, year: 2008, description: "A handbook of agile software craftsmanship that shows how to write code that is easy to read and maintain.", coverUrl: "/book-covers/cover-clean-code.svg" },
+  { title: "Atomic Habits", author: "James Clear", category: "Self-Help", copies: 4, year: 2018, description: "A practical guide to building good habits and breaking bad ones through small, steady changes.", coverUrl: "/book-covers/cover-atomic-habits.svg" },
+  { title: "The Great Gatsby", author: "F. Scott Fitzgerald", category: "Fiction", copies: 2, year: 1925, description: "A story of wealth, love and the American dream in the Jazz Age.", coverUrl: "/book-covers/cover-great-gatsby.svg" },
+  { title: "Dune", author: "Frank Herbert", category: "Science Fiction", copies: 2, year: 1965, description: "On the desert planet Arrakis, a young heir is drawn into a struggle over the most valuable resource in the universe.", coverUrl: "/book-covers/cover-dune.svg" },
+  { title: "Project Hail Mary", author: "Andy Weir", category: "Science Fiction", copies: 1, year: 2021, description: "A lone astronaut wakes up on a spaceship with no memory and must save humanity.", coverUrl: "/book-covers/cover-project-hail-mary.svg" },
+  { title: "1984", author: "George Orwell", category: "Fiction", copies: 3, year: 1949, description: "A classic novel about surveillance, propaganda and the loss of individual freedom.", coverUrl: "/book-covers/cover-1984.svg" },
+  { title: "A Brief History of Time", author: "Stephen Hawking", category: "Science", copies: 2, year: 1988, description: "An accessible tour of black holes, the Big Bang and the nature of time.", coverUrl: "/book-covers/cover-brief-history-time.svg" },
+  { title: "Sapiens", author: "Yuval Noah Harari", category: "History", copies: 3, year: 2011, description: "A sweeping history of humankind, from early humans to the modern age.", coverUrl: "/book-covers/cover-sapiens.svg" },
+  { title: "The Pragmatic Programmer", author: "Andrew Hunt and David Thomas", category: "Technology", copies: 2, year: 1999, description: "Practical advice for developers on tools, habits and ways of thinking.", coverUrl: "/book-covers/cover-pragmatic-programmer.svg" },
+  { title: "Noli Me Tangere", author: "Jose Rizal", category: "Fiction", copies: 5, year: 1887, description: "Rizal's novel about colonial Philippine society and the need for reform.", coverUrl: "/book-covers/cover-noli-me-tangere.svg" },
+  { title: "Rich Dad Poor Dad", author: "Robert T. Kiyosaki", category: "Business", copies: 3, year: 1997, description: "Lessons on money and investing drawn from two very different father figures.", coverUrl: "/book-covers/cover-rich-dad-poor-dad.svg" },
+  { title: "The Hobbit", author: "J.R.R. Tolkien", category: "Fantasy", copies: 3, year: 1937, description: "Bilbo Baggins leaves his quiet home for an adventure with dwarves and a dragon.", coverUrl: "/book-covers/cover-hobbit.svg" },
 ];
 
 const PHILIPPINE_FOLKLORE_BOOKS = [
@@ -298,6 +298,15 @@ async function seedPhilippineFolkloreBooks() {
   }
 }
 
+async function seedMissingBookCovers() {
+  for (const book of [...SEED_BOOKS, ...PHILIPPINE_FOLKLORE_BOOKS]) {
+    await queryRun(
+      "UPDATE books SET cover_url = ? WHERE title = ? AND author = ? AND (cover_url IS NULL OR cover_url = '')",
+      [book.coverUrl, book.title, book.author]
+    );
+  }
+}
+
 async function seedDemoMembers() {
   if (!demoDataEnabled()) return;
 
@@ -397,7 +406,7 @@ export async function initDB() {
           for (const b of SEED_BOOKS) {
             await pgPool.query(
               "INSERT INTO books (title, author, category, copies, year, description, cover_url, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
-              [b.title, b.author, b.category, b.copies, b.year, b.description, null, new Date().toISOString()]
+                [b.title, b.author, b.category, b.copies, b.year, b.description, b.coverUrl, new Date().toISOString()]
             );
           }
           console.log("Seeded books in PostgreSQL");
@@ -463,7 +472,7 @@ export async function initDB() {
         for (const b of SEED_BOOKS) {
           await queryRun(
             "INSERT INTO books (title, author, category, copies, year, description, cover_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            [b.title, b.author, b.category, b.copies, b.year, b.description, null, now]
+            [b.title, b.author, b.category, b.copies, b.year, b.description, b.coverUrl, now]
           );
         }
         console.log("Seeded books in SQLite");
@@ -487,6 +496,7 @@ export async function initDB() {
     console.log("SQLite database initialized:", DB_PATH);
   }
 
+  await seedMissingBookCovers();
   await seedPhilippineFolkloreBooks();
   await seedDemoMembers();
   if (!usePostgres) save();

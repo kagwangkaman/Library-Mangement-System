@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540">
+  <rect width="360" height="540" fill="#0c1730"/>
+  <circle cx="269" cy="134" r="55" fill="#f6bf66"/>
+  <circle cx="269" cy="134" r="72" fill="none" stroke="#f6bf66" stroke-width="2" opacity=".35"/>
+  <g fill="#e6ecfa">
+    <circle cx="58" cy="70" r="2"/><circle cx="131" cy="118" r="2"/>
+    <circle cx="211" cy="52" r="2"/><circle cx="321" cy="247" r="2"/>
+    <circle cx="79" cy="258" r="2"/><circle cx="176" cy="212" r="2"/>
+  </g>
+  <path d="m0 340 78-40 42 22 68-83 43 50 58-26 71 30v247H0Z" fill="#20375a"/>
+  <path d="m115 260 40-68 44 68-42 18Z" fill="#b3d8e6"/>
+  <path d="m148 262 7-70 44 68-42 18Z" fill="#fff0bd"/>
+  <text x="25" y="416" fill="#fffdf4" font-family="Georgia,serif" font-size="30" font-weight="700">PROJECT</text>
+  <text x="25" y="457" fill="#fffdf4" font-family="Georgia,serif" font-size="30" font-weight="700">HAIL MARY</text>
+  <text x="27" y="495" fill="#a9c5e0" font-family="Arial,sans-serif" font-size="12" letter-spacing="2">A JOURNEY THROUGH SPACE</text>
+</svg>
