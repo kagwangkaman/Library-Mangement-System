@@ -17,6 +17,7 @@ export default function DashboardLayout({ links }) {
       <div className="lg:pl-64">
         <Topbar
           onMenuClick={() => setSidebarOpen(true)}
+          searchPath={user.role === "admin" ? "/admin/books" : "/member/books"}
           profilePath={user?.role === "admin" ? "/admin/profile" : "/member/profile"}
         />
         <main className="px-4 pb-10 sm:px-6">

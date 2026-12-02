@@ -1,23 +1,85 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { reportsAPI } from "../../api";
 
 export default function AdminSettings() {
   const [settings, setSettings] = useState({ loan_days: 14, fine_per_day: 5 });
-  const [loading, setLoading] = useState(false);
+  const [statistics, setStatistics] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState({ type: "", text: "" });
+
+  useEffect(() => {
+    let cancelled = false;
+    reportsAPI.get()
+      .then(({ data }) => {
+        if (cancelled) return;
+        setStatistics(data);
+        setSettings({
+          loan_days: Number(data.loan_days),
+          fine_per_day: Number(data.fine_per_day),
+        });
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setMsg({
+            type: "error",
+            text: err.response?.data?.message || "Failed to load reports and settings.",
+          });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSave = async (e) => {
     e.preventDefault();
-    setLoading(true);
+    const loanDays = Number(settings.loan_days);
+    const finePerDay = Number(settings.fine_per_day);
+    if (
+      settings.loan_days === "" ||
+      settings.fine_per_day === "" ||
+      !Number.isInteger(loanDays) ||
+      loanDays < 1 ||
+      !Number.isInteger(finePerDay) ||
+      finePerDay < 0
+    ) {
+      setMsg({
+        type: "error",
+        text: "Loan period must be a positive whole number and fine per day must be a non-negative whole number.",
+      });
+      return;
+    }
+
+    setSaving(true);
+    setMsg({ type: "", text: "" });
     try {
-      // NOTE: settings persistence endpoint not yet on the server.
-      // This saves locally and shows success; the server returns current settings on GET /reports.
-      setMsg({ type: "success", text: "Settings saved (loan period and fine per day)." });
+      const { data } = await reportsAPI.updateSettings({
+        loan_days: loanDays,
+        fine_per_day: finePerDay,
+      });
+      setSettings({
+        loan_days: Number(data.loan_days),
+        fine_per_day: Number(data.fine_per_day),
+      });
+      setStatistics((current) => current && {
+        ...current,
+        loan_days: Number(data.loan_days),
+        fine_per_day: Number(data.fine_per_day),
+      });
+      setMsg({ type: "success", text: "Loan rules saved." });
     } catch (err) {
-      setMsg({ type: "error", text: "Failed to save settings." });
+      setMsg({
+        type: "error",
+        text: err.response?.data?.message || "Failed to save settings.",
+      });
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
@@ -33,11 +95,15 @@ export default function AdminSettings() {
         <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
           <div className="rounded-xl bg-slate-50 p-4">
             <p className="text-xs font-medium text-slate-500">Total Books</p>
-            <p className="text-2xl font-bold text-slate-900">{settings.loan_days}</p>
+            <p className="text-2xl font-bold text-slate-900">
+              {loading ? "…" : statistics?.total_books ?? "—"}
+            </p>
           </div>
           <div className="rounded-xl bg-slate-50 p-4">
             <p className="text-xs font-medium text-slate-500">Total Members</p>
-            <p className="text-2xl font-bold text-slate-900">{settings.fine_per_day}</p>
+            <p className="text-2xl font-bold text-slate-900">
+              {loading ? "…" : statistics?.total_members ?? "—"}
+            </p>
           </div>
         </div>
       </section>
@@ -54,7 +120,11 @@ export default function AdminSettings() {
                 name="loan_days"
                 value={settings.loan_days}
                 min="1"
-                onChange={(e) => setSettings((s) => ({ ...s, loan_days: parseInt(e.target.value) || 14 }))}
+                step="1"
+                onChange={(e) => setSettings((s) => ({
+                  ...s,
+                  loan_days: e.target.value === "" ? "" : Number(e.target.value),
+                }))}
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
               />
             </div>
@@ -65,7 +135,11 @@ export default function AdminSettings() {
                 name="fine_per_day"
                 value={settings.fine_per_day}
                 min="0"
-                onChange={(e) => setSettings((s) => ({ ...s, fine_per_day: parseInt(e.target.value) || 5 }))}
+                step="1"
+                onChange={(e) => setSettings((s) => ({
+                  ...s,
+                  fine_per_day: e.target.value === "" ? "" : Number(e.target.value),
+                }))}
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
               />
             </div>
@@ -75,15 +149,15 @@ export default function AdminSettings() {
           </p>
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || saving || !statistics}
             className="rounded-xl bg-slate-800 px-5 py-3 font-semibold text-white shadow-md transition hover:bg-slate-900 disabled:opacity-60"
           >
-            <Save className="h-5 w-5 mr-2" /> Save Settings
+            <Save className="h-5 w-5 mr-2" /> {saving ? "Saving..." : "Save Settings"}
           </button>
         </form>
       </section>
 
-      {msg && (
+      {msg.text && (
         <p role={msg.type === "error" ? "alert" : "status"} className={`rounded-lg px-3 py-2 text-sm ${msg.type === "error" ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}>
           {msg.text}
         </p>

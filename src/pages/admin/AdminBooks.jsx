@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2, Edit3, Search } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { useBookStore } from "../../store/useBookStore";
 import { useAuthStore } from "../../store/useAuthStore";
 import ConfirmModal from "../../components/common/ConfirmModal";
 
 function formatYear(y) {
-  return y ? new Date(y).getFullYear() : "-";
+  return y ? String(y) : "-";
 }
 
 export default function AdminBooks() {
@@ -15,9 +16,11 @@ export default function AdminBooks() {
   const updateBook = useBookStore((s) => s.updateBook);
   const deleteBook = useBookStore((s) => s.deleteBook);
   const user = useAuthStore((s) => s.user);
+  const [searchParams] = useSearchParams();
 
   const [editing, setEditing] = useState(null); // book being edited or null for new
   const [form, setForm] = useState({ title: "", author: "", category: "", copies: 1, year: "", description: "" });
+  const [pendingDelete, setPendingDelete] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [msg, setMsg] = useState({ type: "", text: "" });
 
@@ -29,6 +32,10 @@ export default function AdminBooks() {
 
   const isNew = editing === "new";
   const book = editing && editing !== "new" ? books.find((b) => b.id === editing) : null;
+  const searchQuery = (searchParams.get("q") || "").trim().toLowerCase();
+  const visibleBooks = books.filter((b) =>
+    `${b.title} ${b.author} ${b.category}`.toLowerCase().includes(searchQuery)
+  );
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -59,6 +66,7 @@ export default function AdminBooks() {
       setMsg({ type: "error", text: "Failed to delete book." });
     } finally {
       setDeleting(null);
+      setPendingDelete(null);
     }
   };
 
@@ -85,7 +93,7 @@ export default function AdminBooks() {
 
       <div className="rounded-2xl bg-white p-5 shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="min-w-[720px] w-full text-left text-sm">
             <thead className="bg-slate-100 text-slate-600">
               <tr>
                 <th className="px-3 py-2.5 font-medium">Title</th>
@@ -97,14 +105,14 @@ export default function AdminBooks() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {books.length === 0 ? (
+              {visibleBooks.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-3 py-10 text-center text-slate-500">
-                    No books in catalog.
+                    {searchQuery ? "No books match your search." : "No books in catalog."}
                   </td>
                 </tr>
               ) : (
-                books.map((b) => (
+                visibleBooks.map((b) => (
                   <tr key={b.id}>
                     <td className="px-3 py-3 font-medium text-slate-900">{b.title}</td>
                     <td className="px-3 py-3 text-slate-700">{b.author}</td>
@@ -123,7 +131,7 @@ export default function AdminBooks() {
                         <Edit3 className="h-5 w-5" />
                       </button>
                       <button
-                        onClick={() => handleDelete(b.id)}
+                        onClick={() => setPendingDelete(b)}
                         disabled={deleting === b.id}
                         className="text-slate-600 hover:text-red-600"
                         title="Delete"
@@ -138,6 +146,18 @@ export default function AdminBooks() {
           </table>
         </div>
       </div>
+
+      <ConfirmModal
+        open={Boolean(pendingDelete)}
+        title="Delete book?"
+        message={`Are you sure you want to delete "${pendingDelete?.title}" from the catalog?`}
+        confirmText={deleting === pendingDelete?.id ? "Deleting..." : "Delete"}
+        confirmDisabled={deleting === pendingDelete?.id}
+        onConfirm={() => pendingDelete && handleDelete(pendingDelete.id)}
+        onCancel={() => {
+          if (deleting === null) setPendingDelete(null);
+        }}
+      />
 
       {(editing || isNew) && (
         <div className="rounded-2xl bg-white p-6 shadow-sm">

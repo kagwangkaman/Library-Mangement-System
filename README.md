@@ -115,6 +115,7 @@ The server binds to `0.0.0.0:5000`, reachable from any device on the same Wi-Fi.
 | `PATCH` | `/api/users/me/password` | Change own password | Bearer |
 | `POST` | `/api/messages` | Send contact message | None |
 | `GET` | `/api/reports` | Admin statistics | Admin |
+| `PATCH` | `/api/reports/settings` | Update loan period and overdue fine | Admin |
 
 ---
 

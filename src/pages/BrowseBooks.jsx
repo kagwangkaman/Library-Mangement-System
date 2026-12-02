@@ -95,6 +95,28 @@ export default function BrowseBooksPage() {
     return () => { cancelled = true; };
   }, [fetchBooks, fetchLoans, user]);
 
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
+  const [availableOnly, setAvailableOnly] = useState(false);
+  const [selected, setSelected] = useState(null);
+
+  const categories = useMemo(
+    () => ["All", ...[...new Set(books.map((b) => b.category))].sort()],
+    [books]
+  );
+
+  const q = query.trim().toLowerCase();
+  const results = useMemo(
+    () =>
+      books
+        .filter((b) => category === "All" || b.category === category)
+        .filter((b) => !q || `${b.title} ${b.author} ${b.category}`.toLowerCase().includes(q))
+        .map((b) => ({ book: b, available: availableCopies(b, loans) }))
+        .filter(({ available }) => !availableOnly || available > 0)
+        .sort((a, b) => a.book.title.localeCompare(b.book.title)),
+    [books, loans, category, q, availableOnly]
+  );
+
   if (loading) {
     return (
       <PublicLayout>
@@ -120,28 +142,6 @@ export default function BrowseBooksPage() {
       </PublicLayout>
     );
   }
-
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All");
-  const [availableOnly, setAvailableOnly] = useState(false);
-  const [selected, setSelected] = useState(null);
-
-  const categories = useMemo(
-    () => ["All", ...[...new Set(books.map((b) => b.category))].sort()],
-    [books]
-  );
-
-  const q = query.trim().toLowerCase();
-  const results = useMemo(
-    () =>
-      books
-        .filter((b) => category === "All" || b.category === category)
-        .filter((b) => !q || `${b.title} ${b.author} ${b.category}`.toLowerCase().includes(q))
-        .map((b) => ({ book: b, available: availableCopies(b, loans) }))
-        .filter(({ available }) => !availableOnly || available > 0)
-        .sort((a, b) => a.book.title.localeCompare(b.book.title)),
-    [books, loans, category, q, availableOnly]
-  );
 
   return (
     <PublicLayout>

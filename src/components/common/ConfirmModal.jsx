@@ -6,6 +6,7 @@ export default function ConfirmModal({
   message,
   confirmText = "Confirm",
   cancelText = "Cancel",
+  confirmDisabled = false,
   onConfirm,
   onCancel,
 }) {
@@ -47,7 +48,8 @@ export default function ConfirmModal({
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded-xl bg-slate-800 px-4 py-2 font-semibold text-white transition hover:bg-slate-900"
+            disabled={confirmDisabled}
+            className="rounded-xl bg-slate-800 px-4 py-2 font-semibold text-white transition hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {confirmText}
           </button>
