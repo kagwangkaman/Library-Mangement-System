@@ -3,6 +3,10 @@ import express from "express";
 import cors from "cors";
 import path from "path";
 import fs from "fs";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 import { initDB, save, usePostgres, queryOne, getDB } from "./db.js";
 import authRoutes from "./routes/auth.js";
 import bookRoutes from "./routes/books.js";
@@ -88,15 +92,14 @@ app.get("/api/debug/db", async (req, res) => {
   });
 });
 
-let distPath = null;
-if (process.env.NODE_ENV === "production") {
-  distPath = path.resolve(process.cwd(), "dist");
-  if (fs.existsSync(distPath)) {
-    app.use(express.static(distPath));
-    app.get("*", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
-    });
-  }
+const isProduction = process.env.NODE_ENV === "production";
+const distPath = path.resolve(__dirname, "..", "dist");
+
+if (isProduction && fs.existsSync(distPath)) {
+  app.use(express.static(distPath));
+  app.get("*", (req, res) => {
+    res.sendFile(path.join(distPath, "index.html"));
+  });
 }
 
 initDB().then(({ usePostgres }) => {
