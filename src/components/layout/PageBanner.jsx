@@ -1,4 +1,4 @@
-import heroImg from "../../assets/library-hero.jpg";
+import heroImg from "../../assets/library-hero.webp";
 import Navbar from "./Navbar";
 
 export default function PageBanner({ title, text }) {

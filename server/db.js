@@ -165,8 +165,186 @@ const SEED_BOOKS = [
   { title: "The Hobbit", author: "J.R.R. Tolkien", category: "Fantasy", copies: 3, year: 1937, description: "Bilbo Baggins leaves his quiet home for an adventure with dwarves and a dragon." },
 ];
 
+const PHILIPPINE_FOLKLORE_BOOKS = [
+  {
+    title: "Maria Makiling at ang Batis ng Bundok",
+    author: "Kuwentong-bayan ng Laguna",
+    category: "Philippine Legends",
+    copies: 3,
+    year: 2026,
+    description: "Sa paanan ng Makiling, natuklasan ni Lina ang batis na natuyo matapos maputol ang matatandang puno. Sa tulong ng mahiwagang tagapagbantay, natutuhan ng baryo na ang gubat ay tahanan na dapat alagaan.",
+    coverUrl: "/book-covers/ph-maria-makiling.svg",
+  },
+  {
+    title: "Bakunawa at ang Pitong Buwan",
+    author: "Mitolohiyang Bisaya",
+    category: "Philippine Mythology",
+    copies: 3,
+    year: 2026,
+    description: "Pitong gabi nang natatakpan ng dilim ang buwan. Sinundan ni Amaya ang awit sa dagat at kinausap ang Bakunawa upang maibalik ang liwanag sa kanilang pulo.",
+    coverUrl: "/book-covers/ph-bakunawa.svg",
+  },
+  {
+    title: "Mayari at ang Gabi ng mga Bituin",
+    author: "Mitolohiyang Tagalog",
+    category: "Philippine Mythology",
+    copies: 3,
+    year: 2026,
+    description: "Nang mawala ang mga tala sa langit, tinawag ni Mayari ang mga bata upang buuin muli ang kanilang mga pangalan. Sa pag-asa at pagtutulungan, nagliwanag uli ang gabi.",
+    coverUrl: "/book-covers/ph-mayari.svg",
+  },
+  {
+    title: "Mariang Sinukuan at ang Punong Namumunga",
+    author: "Kuwentong Kapampangan",
+    category: "Philippine Legends",
+    copies: 3,
+    year: 2026,
+    description: "Sa Bundok Arayat, hinanap ni Sinta ang punong nagbibigay ng pagkain sa panahon ng taggutom. Itinuro ni Mariang Sinukuan na mas nagiging masagana ang biyaya kapag pinagsasaluhan.",
+    coverUrl: "/book-covers/ph-sinukuan.svg",
+  },
+  {
+    title: "Bernardo Carpio at ang Lagusan ng Bato",
+    author: "Alamat ng Gitnang Luzon",
+    category: "Philippine Legends",
+    copies: 3,
+    year: 2026,
+    description: "Nayanig ang lambak nang maghiwalay ang dalawang batong matagal nang magkadikit. Sa lakas at talino, tinulungan ni Bernardo Carpio ang mga tao na makauwi nang ligtas.",
+    coverUrl: "/book-covers/ph-bernardo-carpio.svg",
+  },
+  {
+    title: "Ang Sarimanok at ang Nawawalang Tubig",
+    author: "Kuwentong-bayan ng Maranao",
+    category: "Philippine Mythology",
+    copies: 3,
+    year: 2026,
+    description: "Nawala ang tubig sa lawa at tumahimik ang mga ibon. Inakay ng Sarimanok si Luma sa pinagmumulan nito at itinuro ang paggalang sa bundok at kagubatan.",
+    coverUrl: "/book-covers/ph-sarimanok.svg",
+  },
+  {
+    title: "Lam-ang at ang Ilog na Nagising",
+    author: "Epikong Ilokano",
+    category: "Philippine Epics",
+    copies: 3,
+    year: 2026,
+    description: "Sa paglalakbay sa ilog, nakatagpo ni Lam-ang ang mga pamayanang nangangailangan ng tulong. Ginamit niya ang tapang at talino upang muling pag-ugnayin ang magkabilang pampang.",
+    coverUrl: "/book-covers/ph-lam-ang.svg",
+  },
+  {
+    title: "Ang Tikbalang ng Lumang Tulay",
+    author: "Kuwentong-bayan ng Pilipinas",
+    category: "Philippine Legends",
+    copies: 3,
+    year: 2026,
+    description: "Sa lumang tulay, narinig ni Nilo ang yabag ng Tikbalang sa gitna ng bagyo. Sa halip na tumakbo, nag-alok siya ng tulong at natutuhang huwag agad husgahan ang kakaiba.",
+    coverUrl: "/book-covers/ph-tikbalang.svg",
+  },
+  {
+    title: "Alamat ng Pinya: Mga Mata ng Pag-alala",
+    author: "Alamat ng Pilipinas",
+    category: "Philippine Legends",
+    copies: 3,
+    year: 2026,
+    description: "Ninais ni Pina na lagi nang mahanap ang mga bagay na nawawala. Isang araw, may tumubong prutas na hitik sa mga mata—paalala tungkol sa pag-iingat, pagtutulungan at pag-unawa.",
+    coverUrl: "/book-covers/ph-pinya.svg",
+  },
+  {
+    title: "Ang Bantay ng Bundok Apo",
+    author: "Kuwentong-bayan ng Mindanao",
+    category: "Philippine Legends",
+    copies: 3,
+    year: 2026,
+    description: "Sa paanan ng Apo, naghanap si Tala ng ligtas na landas para sa kanyang pamayanan. Ipinakita ng bantay ng bundok na ang tunay na yaman ay ang lupaing ipinagkakatiwala sa susunod na salinlahi.",
+    coverUrl: "/book-covers/ph-bundok-apo.svg",
+  },
+];
+
+const DEMO_MEMBERS = [
+  { name: "Ana Reyes", email: "demo.member01@example.test", bookTitle: "Maria Makiling at ang Batis ng Bundok", status: "Pending", requestedDaysAgo: 1 },
+  { name: "Ben Santos", email: "demo.member02@example.test", bookTitle: "Bakunawa at ang Pitong Buwan", status: "Borrowed", requestedDaysAgo: 12, borrowedDaysAgo: 10, dueDaysFromNow: 8 },
+  { name: "Carla Flores", email: "demo.member03@example.test", bookTitle: "Mayari at ang Gabi ng mga Bituin", status: "Borrowed", requestedDaysAgo: 20, borrowedDaysAgo: 18, dueDaysFromNow: -6 },
+  { name: "Diego Bautista", email: "demo.member04@example.test", bookTitle: "Bernardo Carpio at ang Lagusan ng Bato", status: "Returned", requestedDaysAgo: 40, borrowedDaysAgo: 35, dueDaysFromNow: -7, returnedDaysAgo: 3, fine: 25 },
+  { name: "Elena Cruz", email: "demo.member05@example.test", bookTitle: "Ang Sarimanok at ang Nawawalang Tubig", status: "Returned", requestedDaysAgo: 30, borrowedDaysAgo: 25, dueDaysFromNow: -5, returnedDaysAgo: 2, fine: 15, paid: true },
+  { name: "Felix Garcia", email: "demo.member06@example.test", bookTitle: "Mariang Sinukuan at ang Punong Namumunga", status: "Cancelled", requestedDaysAgo: 2 },
+  { name: "Gia Mendoza", email: "demo.member07@example.test", bookTitle: "Lam-ang at ang Ilog na Nagising", status: "Rejected", requestedDaysAgo: 3 },
+  { name: "Hugo Ramos", email: "demo.member08@example.test", bookTitle: "Ang Tikbalang ng Lumang Tulay", status: "Pending", requestedDaysAgo: 1 },
+  { name: "Isabel Navarro", email: "demo.member09@example.test", bookTitle: "Alamat ng Pinya: Mga Mata ng Pag-alala", status: "Borrowed", requestedDaysAgo: 12, borrowedDaysAgo: 10, dueDaysFromNow: 2 },
+  { name: "Jose Lim", email: "demo.member10@example.test", bookTitle: "Ang Bantay ng Bundok Apo", status: "Returned", requestedDaysAgo: 20, borrowedDaysAgo: 15, dueDaysFromNow: 1, returnedDaysAgo: 5, fine: 0 },
+];
+
 function nowISO() {
   return new Date().toISOString();
+}
+
+function demoDataEnabled() {
+  if (process.env.ENABLE_DEMO_DATA === "true") return true;
+  return process.env.ENABLE_DEMO_DATA !== "false" && process.env.NODE_ENV !== "production";
+}
+
+async function seedPhilippineFolkloreBooks() {
+  if (!demoDataEnabled()) return;
+
+  const now = nowISO();
+  for (const book of PHILIPPINE_FOLKLORE_BOOKS) {
+    const existing = await queryOne(
+      "SELECT id FROM books WHERE title = ? AND author = ?",
+      [book.title, book.author]
+    );
+    if (existing) continue;
+
+    await queryRun(
+      "INSERT INTO books (title, author, category, copies, year, description, cover_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      [book.title, book.author, book.category, book.copies, book.year, book.description, book.coverUrl, now]
+    );
+  }
+}
+
+async function seedDemoMembers() {
+  if (!demoDataEnabled()) return;
+
+  const passwordHash = await hashPassword("DemoLibrary123!");
+  const now = Date.now();
+  const isoDaysFromNow = (days) => new Date(now + days * 86400000).toISOString();
+
+  for (const member of DEMO_MEMBERS) {
+    let user = await queryOne("SELECT id FROM users WHERE email = ?", [member.email]);
+    if (!user) {
+      await queryRun(
+        "INSERT INTO users (name, email, password_hash, role, phone, created_at) VALUES (?, ?, ?, 'member', '', ?)",
+        [member.name, member.email, passwordHash, isoDaysFromNow(-60)]
+      );
+      user = await queryOne("SELECT id FROM users WHERE email = ?", [member.email]);
+    }
+
+    const book = await queryOne("SELECT id FROM books WHERE title = ?", [member.bookTitle]);
+    if (!book) throw new Error(`Demo book not found: ${member.bookTitle}`);
+
+    const existingLoan = await queryOne(
+      "SELECT id FROM loans WHERE user_id = ? AND book_id = ? ORDER BY requested_at DESC LIMIT 1",
+      [user.id, book.id]
+    );
+    if (existingLoan) continue;
+
+    const requestedAt = isoDaysFromNow(-member.requestedDaysAgo);
+    const borrowedAt = member.borrowedDaysAgo == null ? null : isoDaysFromNow(-member.borrowedDaysAgo);
+    const dueDate = member.dueDaysFromNow == null ? null : isoDaysFromNow(member.dueDaysFromNow);
+    const returnedAt = member.returnedDaysAgo == null ? null : isoDaysFromNow(-member.returnedDaysAgo);
+    const fine = member.fine || 0;
+    const result = await queryRun(
+      "INSERT INTO loans (user_id, book_id, status, requested_at, borrowed_at, due_date, returned_at, fine) VALUES (?, ?, ?, ?, ?, ?, ?, ?)" +
+        (usePostgres ? " RETURNING id" : ""),
+      [user.id, book.id, member.status, requestedAt, borrowedAt, dueDate, returnedAt, fine]
+    );
+    const loanId = usePostgres
+      ? result.rows[0].id
+      : result.lastInsertRowid;
+
+    if (member.paid) {
+      await queryRun(
+        "INSERT INTO fine_payments (loan_id, paid_at, method) VALUES (?, ?, 'demo') ON CONFLICT (loan_id) DO NOTHING",
+        [loanId, isoDaysFromNow(-1)]
+      );
+    }
+  }
 }
 
 function rowToCamel(row) {
@@ -306,10 +484,12 @@ export async function initDB() {
       console.error("Settings seed error:", seedErr.message);
     }
 
-    save();
-
     console.log("SQLite database initialized:", DB_PATH);
   }
+
+  await seedPhilippineFolkloreBooks();
+  await seedDemoMembers();
+  if (!usePostgres) save();
 
   return { usePostgres, pgPool, db };
 }

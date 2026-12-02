@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="highland" x2="0" y2="1"><stop stop-color="#243d59"/><stop offset=".64" stop-color="#edae76"/><stop offset="1" stop-color="#f2d9a0"/></linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#highland)"/>
+  <circle cx="300" cy="285" r="82" fill="#ffe5a8"/>
+  <path d="M0 660 170 375l77 135 79-205 111 225 66-123 127 253v240H0Z" fill="#3c5451"/>
+  <path d="m240 510 86-205 111 225-85-96-40 52-45-49-27 73z" fill="#d9d4c2"/>
+  <path d="M0 708q150-80 300 0t300 0v192H0Z" fill="#263f3e"/>
+  <g fill="#182f30">
+    <path d="M91 566h18v151H91zM66 599q34-70 69 0H66zm27-38q-42-19-21-60 30 18 21 60zm6 0q2-44 38-53 2 34-38 53z"/>
+    <path d="M478 585h15v137h-15zM457 612q28-61 57 0h-57zm24-35q-35-16-18-50 27 15 18 50zm5 0q1-37 33-45 1 29-33 45z"/>
+  </g>
+  <path d="M0 784q130-44 250 0t350 0" fill="none" stroke="#6e9a73" stroke-width="10"/>
+</svg>

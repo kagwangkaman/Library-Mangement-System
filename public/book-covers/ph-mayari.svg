@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="twilight" x2="0" y2="1"><stop stop-color="#191d49"/><stop offset="1" stop-color="#544b87"/></linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#twilight)"/>
+  <circle cx="300" cy="330" r="145" fill="#f3e7bf"/>
+  <circle cx="360" cy="292" r="140" fill="#34315f"/>
+  <g fill="#f7dfa1">
+    <path d="m130 150 7 19 20 1-16 12 6 19-17-11-17 11 6-19-16-12 20-1z"/>
+    <path d="m454 193 6 16 17 1-13 10 5 17-15-10-14 10 5-17-14-10 18-1z"/>
+    <path d="m113 390 5 13 14 1-11 8 4 14-12-8-12 8 5-14-12-8 15-1z"/>
+    <circle cx="199" cy="119" r="5"/><circle cx="408" cy="395" r="6"/><circle cx="465" cy="475" r="4"/>
+  </g>
+  <path d="M0 640q150-90 300 0t300 0v260H0Z" fill="#252954"/>
+  <path d="M0 720q160-80 300 0t300 0v180H0Z" fill="#151d3c"/>
+  <path d="M294 618v-92m0 28-50-40m50 56 48-54" fill="none" stroke="#e9d7a3" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="294" cy="506" r="20" fill="#e9d7a3"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="river" x2="0" y2="1"><stop stop-color="#92b9b2"/><stop offset="1" stop-color="#1f5261"/></linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="#d8bc8a"/>
+  <path d="M0 0h600v385q-130 68-300 0T0 385Z" fill="#8cae9c"/>
+  <path d="M0 410 126 237l83 111 97-163 94 174 80-112 120 157v493H0Z" fill="#526f58"/>
+  <path d="M0 548q120-80 250 0t350 0v352H0Z" fill="url(#river)"/>
+  <path d="M-10 662q140-76 285 0t335 0M-10 785q130-60 300 0t320 0" fill="none" stroke="#c6dfcc" stroke-width="14" opacity=".68"/>
+  <path d="M170 520h255l-48 54H214Z" fill="#573e32"/>
+  <path d="M295 512v-150" stroke="#533a31" stroke-width="12"/>
+  <path d="M303 367 395 465h-92Z" fill="#f1dfb1"/>
+  <path d="M247 574v60m74-60v70m75-70v60" stroke="#e8d7ad" stroke-width="8"/>
+  <circle cx="502" cy="150" r="50" fill="#f2d99e"/>
+</svg>

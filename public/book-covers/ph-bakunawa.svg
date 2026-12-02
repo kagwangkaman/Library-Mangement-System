@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="night" x2="0" y2="1"><stop stop-color="#17234e"/><stop offset="1" stop-color="#653e78"/></linearGradient>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#385f9b"/><stop offset="1" stop-color="#142d58"/></linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#night)"/>
+  <g fill="#f6e5ae">
+    <circle cx="98" cy="152" r="20"/><circle cx="171" cy="112" r="15"/><circle cx="248" cy="165" r="18"/>
+    <circle cx="329" cy="103" r="13"/><circle cx="399" cy="157" r="17"/><circle cx="480" cy="111" r="14"/>
+  </g>
+  <circle cx="500" cy="262" r="92" fill="#f3e7c4"/>
+  <path d="M0 480q90-50 180 0t180 0 240 0v420H0Z" fill="url(#sea)"/>
+  <path d="M-30 590q105-80 210 0t210 0 210 0" fill="none" stroke="#8bb5d6" stroke-width="22" opacity=".7"/>
+  <path d="M-40 700q120-70 240 0t240 0 200 0" fill="none" stroke="#5b8ebd" stroke-width="16" opacity=".8"/>
+  <path d="M-20 458c90-150 190-94 168 5s82 150 151 49 15-177 116-144 118 114 218 30" fill="none" stroke="#101c47" stroke-width="43" stroke-linecap="round"/>
+  <path d="M-20 458c90-150 190-94 168 5s82 150 151 49 15-177 116-144 118 114 218 30" fill="none" stroke="#bf6d90" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="520" cy="396" r="7" fill="#fff2c7"/>
+</svg>

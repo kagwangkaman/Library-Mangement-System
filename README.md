@@ -67,6 +67,14 @@ Visit **`http://localhost:5173`** in your browser.
 
 Members register at `/register` with any email and password (min 8 characters).
 
+### Demo accounts
+
+The demo deployment seeds 10 sample members with different request, loan, overdue, return, cancellation, and fine-payment states. All demo accounts use `DemoLibrary123!`:
+
+`demo.member01@example.test` through `demo.member10@example.test`
+
+These are fictitious accounts using the reserved `.test` domain. Demo data is enabled on Render with `ENABLE_DEMO_DATA=true`; in local development it is enabled by default unless explicitly disabled with `ENABLE_DEMO_DATA=false`.
+
 ### Password reset email
 
 Configure these environment variables on the API server to enable password reset:
@@ -102,7 +110,7 @@ The server binds to `0.0.0.0:5000`, reachable from any device on the same Wi-Fi.
 
 - **File:** `library.sqlite` (project root, created on first server run)
 - **Persistence:** Survives server restarts — does **not** auto-reset
-- **Seed data:** 1 admin + 12 sample books + default settings (14-day loan, ₱5/day fine)
+- **Seed data:** 1 admin + 12 general books + 10 original Philippine folklore stories + default settings (14-day loan, ₱5/day fine). Demo mode also seeds 10 fictitious members and sample loan/fine scenarios.
 - **Reset:** Delete `library.sqlite` and restart the server to regenerate from seed
 
 ---

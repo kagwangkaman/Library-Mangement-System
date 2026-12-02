@@ -1,6 +1,16 @@
 import { create } from "zustand";
 import { booksAPI } from "../api";
 
+function normalizeBook(book) {
+  const copies = book.copies ?? 1;
+  return {
+    ...book,
+    cover: book.cover ?? book.cover_url ?? book.coverUrl ?? "",
+    copies,
+    available: book.available ?? copies,
+  };
+}
+
 export const useBookStore = create((set) => ({
   books: [],
   loading: false,
@@ -9,11 +19,7 @@ export const useBookStore = create((set) => ({
     set({ loading: true });
     try {
       const result = await booksAPI.list();
-      const books = result.data.map((b) => ({
-        ...b,
-        copies: b.copies ?? 1,
-        available: b.available ?? b.copies,
-      }));
+      const books = result.data.map(normalizeBook);
       set({ books, loading: false });
     } catch (err) {
       set({ loading: false });
@@ -23,16 +29,18 @@ export const useBookStore = create((set) => ({
 
   addBook: async (data) => {
     const result = await booksAPI.create(data);
-    set((s) => ({ books: [...s.books, result.data] }));
-    return result.data;
+    const book = normalizeBook(result.data);
+    set((s) => ({ books: [...s.books, book] }));
+    return book;
   },
 
   updateBook: async (id, data) => {
     const result = await booksAPI.update(id, data);
+    const book = normalizeBook(result.data);
     set((s) => ({
-      books: s.books.map((b) => (b.id === id ? result.data : b)),
+      books: s.books.map((b) => (b.id === id ? book : b)),
     }));
-    return result.data;
+    return book;
   },
 
   deleteBook: async (id) => {

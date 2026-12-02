@@ -68,6 +68,51 @@ function BookModal({ book, available, user, onClose }) {
   );
 }
 
+function BooksLoadingSkeleton() {
+  const chips = ["w-14", "w-20", "w-16", "w-24", "w-16"];
+
+  return (
+    <PublicLayout>
+      <PageBanner title="Browse Books" text="Explore the collection. Log in to send a borrow request." />
+
+      <div
+        role="status"
+        aria-label="Loading books"
+        aria-busy="true"
+        className="mx-auto max-w-7xl space-y-5 px-6 py-10"
+      >
+        <section aria-hidden="true" className="motion-safe:animate-pulse space-y-4 rounded-2xl bg-white p-5 shadow-sm">
+          <div className="h-12 rounded-xl bg-slate-200" />
+          <div className="flex flex-wrap gap-2">
+            {chips.map((width, index) => (
+              <div key={index} className={`h-8 ${width} rounded-full bg-slate-200`} />
+            ))}
+          </div>
+          <div className="flex items-center justify-between">
+            <div className="h-4 w-28 rounded bg-slate-100" />
+            <div className="h-4 w-16 rounded bg-slate-100" />
+          </div>
+        </section>
+
+        <div
+          aria-hidden="true"
+          className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+        >
+          {Array.from({ length: 10 }, (_, index) => (
+            <div key={index} className="motion-safe:animate-pulse rounded-2xl bg-white p-3 shadow-sm">
+              <div className="aspect-[2/3] rounded-xl bg-slate-200" />
+              <div className="mt-3 h-4 w-4/5 rounded bg-slate-200" />
+              <div className="mt-2 h-3 w-3/5 rounded bg-slate-100" />
+              <div className="mt-4 h-6 w-24 rounded-full bg-slate-100" />
+            </div>
+          ))}
+        </div>
+        <span className="sr-only">Loading books…</span>
+      </div>
+    </PublicLayout>
+  );
+}
+
 export default function BrowseBooksPage() {
   const books = useBookStore((s) => s.books);
   const loans = useLoanStore((s) => s.loans);
@@ -118,13 +163,7 @@ export default function BrowseBooksPage() {
   );
 
   if (loading) {
-    return (
-      <PublicLayout>
-        <div className="py-20 text-center">
-          <p className="text-slate-500">Loading...</p>
-        </div>
-      </PublicLayout>
-    );
+    return <BooksLoadingSkeleton />;
   }
 
   if (error) {

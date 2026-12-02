@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="forest" x2="0" y2="1"><stop stop-color="#182e3d"/><stop offset="1" stop-color="#526a53"/></linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#forest)"/>
+  <circle cx="438" cy="175" r="73" fill="#e6d5aa" opacity=".9"/>
+  <g fill="#10252e">
+    <path d="M30 0h44v900H30zM89 0h28v900H89zM492 0h39v900h-39zM548 0h22v900h-22z"/>
+    <path d="M0 172q86-135 171 0H0zm30 112q92-158 184 0H30zm330-152q90-151 180 0H360z"/>
+  </g>
+  <path d="M0 715q150-75 300 0t300 0v185H0Z" fill="#182d32"/>
+  <path d="M42 708h516" stroke="#b67b50" stroke-width="22"/>
+  <path d="M85 708v150m430-150v150" stroke="#79593e" stroke-width="24"/>
+  <g fill="#1b2228">
+    <ellipse cx="314" cy="571" rx="72" ry="104"/>
+    <path d="M263 483q-53-93 3-139 64 16 70 101l-31 70z"/>
+    <path d="m283 391-36-80 69 44m-27 21 41-90 17 83" fill="#26353b"/>
+    <path d="m284 643-45 92h31l54-78m15-14 39 83h-31l-49-62" />
+  </g>
+  <circle cx="291" cy="441" r="6" fill="#e7b66a"/>
+</svg>

@@ -72,7 +72,7 @@ function normalize(loan) {
     bookId: loan.book_id,
     title: loan.title,
     author: loan.author,
-    cover: loan.cover_url || "",
+    cover: loan.cover_url || loan.coverUrl || loan.cover || "",
     status: loan.status,
     requestedAt: loan.requested_at,
     borrowedAt: loan.borrowed_at,
