@@ -3,41 +3,38 @@ import { queryAll, queryOne, queryRun, usePostgres } from "../db.js";
 
 const router = Router();
 
-async function availableCopies(bookId) {
-  const book = await queryOne("SELECT copies FROM books WHERE id = ?", [bookId]);
-  if (!book) return 0;
-  const taken = await queryOne(
-    "SELECT COUNT(*) AS cnt FROM loans WHERE book_id = ? AND status IN ('Pending', 'Borrowed')",
-    [bookId]
-  );
-  return Math.max(book.copies - (taken ? taken.cnt : 0), 0);
-}
-
 router.get("/", async (req, res) => {
   const { q, category, available_only } = req.query;
 
-  let sql = "SELECT * FROM books";
+  let sql = `SELECT books.*,
+    CASE
+      WHEN books.copies - COALESCE(active_loans.active_count, 0) < 0 THEN 0
+      ELSE books.copies - COALESCE(active_loans.active_count, 0)
+    END AS available
+    FROM books
+    LEFT JOIN (
+      SELECT book_id, COUNT(*) AS active_count
+      FROM loans
+      WHERE status IN ('Pending', 'Borrowed')
+      GROUP BY book_id
+    ) AS active_loans ON active_loans.book_id = books.id`;
   const params = [];
   const conditions = [];
 
   if (q) {
-    conditions.push("(LOWER(title) LIKE ? OR LOWER(author) LIKE ? OR LOWER(category) LIKE ?)");
+    conditions.push("(LOWER(books.title) LIKE ? OR LOWER(books.author) LIKE ? OR LOWER(books.category) LIKE ?)");
     const like = `%${q.toLowerCase()}%`;
     params.push(like, like, like);
   }
   if (category && category !== "All") {
-    conditions.push("category = ?");
+    conditions.push("books.category = ?");
     params.push(category);
   }
 
   if (conditions.length) sql += " WHERE " + conditions.join(" AND ");
-  sql += " ORDER BY title ASC";
+  sql += " ORDER BY books.title ASC";
 
-  const books = await queryAll(sql, params);
-  const results = [];
-  for (const b of books) {
-    results.push({ ...b, available: await availableCopies(b.id) });
-  }
+  const results = await queryAll(sql, params);
 
   if (available_only === "true") {
     return res.json(results.filter((b) => b.available > 0));
