@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import { memberLinks, adminLinks } from "./config/navLink";
@@ -41,6 +41,7 @@ export default function App() {
           <Route index element={<MemberDashboard />} />
           <Route path="books" element={<MemberBooks />} />
           <Route path="loans" element={<MemberLoans />} />
+          <Route path="fines" element={<Navigate to="/member/loans" replace />} />
           <Route path="profile" element={<MemberProfile />} />
           <Route path="books/:id" element={<BookDetails />} />
         </Route>

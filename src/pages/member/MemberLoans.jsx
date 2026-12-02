@@ -116,13 +116,13 @@ export default function MemberLoans() {
     setReturning(null);
   };
 
-  const confirmCancel = async () => {
-    if (!canceling) return;
+  const cancelBorrowRequest = async (loan) => {
+    setCanceling(loan.id);
     setCancelBusy(true);
-    const result = await cancelRequest(canceling.id);
+    const result = await cancelRequest(loan.id);
     setNotice(
       result.ok
-        ? { type: "success", text: `Cancelled your request for "${canceling.title}".` }
+        ? { type: "success", text: `Cancelled your request for "${loan.title}".` }
         : { type: "error", text: result.message }
     );
     setCancelBusy(false);
@@ -295,10 +295,11 @@ export default function MemberLoans() {
                         {canCancel && (
                           <button
                             type="button"
-                            onClick={() => setCanceling(loan)}
-                            className="mr-2 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                            onClick={() => cancelBorrowRequest(loan)}
+                            disabled={cancelBusy}
+                            className="mr-2 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
                           >
-                            <XCircle className="h-4 w-4" /> Cancel request
+                            <XCircle className="h-4 w-4" /> {cancelBusy && canceling === loan.id ? "Cancelling…" : "Cancel request"}
                           </button>
                         )}
                         {canReturn && (
@@ -342,17 +343,6 @@ export default function MemberLoans() {
         confirmText="Return book"
         onConfirm={confirmReturn}
         onCancel={() => setReturning(null)}
-      />
-      <ConfirmModal
-        open={!!canceling}
-        title="Cancel this borrow request?"
-        message={canceling ? `Cancel your pending request for "${canceling.title}"? You can request it again later if a copy is available.` : ""}
-        confirmText={cancelBusy ? "Cancelling…" : "Cancel request"}
-        confirmDisabled={cancelBusy}
-        onConfirm={confirmCancel}
-        onCancel={() => {
-          if (!cancelBusy) setCanceling(null);
-        }}
       />
       <ConfirmModal
         open={!!payingFine}

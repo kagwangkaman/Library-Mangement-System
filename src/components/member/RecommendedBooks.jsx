@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Star, ArrowRight } from "lucide-react";
+import { Star, ArrowRight, BookOpen } from "lucide-react";
 import { coverColor } from "../../store/useBookStore";
 
 export default function RecommendedBooks({ books = [] }) {
@@ -22,23 +22,23 @@ export default function RecommendedBooks({ books = [] }) {
           No recommendations yet.
         </p>
       ) : (
-        <div className="mt-4 grid grid-cols-3 gap-3">
+        <div className="mt-4 grid grid-cols-3 items-stretch gap-3">
           {books.map((book) => (
-            <div key={book.id} className="text-center">
+            <div key={book.id} className="flex min-w-0 flex-col text-center">
               {book.cover ? (
                 <img src={book.cover} alt="" className="mx-auto aspect-[2/3] w-full rounded-lg object-cover shadow" />
               ) : (
                 <div
-                  className={`mx-auto flex aspect-[2/3] w-full items-end rounded-lg p-2 text-left text-xs font-bold text-white shadow ${coverColor(book.category)}`}
+                  className={`mx-auto flex aspect-[2/3] w-full items-center justify-center rounded-lg text-white shadow ${coverColor(book.category)}`}
                 >
-                  {book.title}
+                  <BookOpen aria-hidden="true" className="h-8 w-8 opacity-80" />
                 </div>
               )}
-              <p className="mt-2 text-sm font-bold leading-tight text-slate-900">{book.title}</p>
-              <p className="text-xs text-slate-500">{book.author}</p>
+              <p className="mt-2 min-h-10 line-clamp-2 break-words text-sm font-bold leading-tight text-slate-900">{book.title}</p>
+              <p className="min-h-4 line-clamp-1 text-xs text-slate-500">{book.author}</p>
               <Link
                 to={`/member/books/${book.id}`}
-                className="mt-2 block w-full rounded-lg bg-slate-800 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-900"
+                className="mt-auto block w-full rounded-lg bg-slate-800 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-900"
               >
                 View Details
               </Link>
