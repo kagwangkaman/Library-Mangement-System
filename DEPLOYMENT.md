@@ -107,6 +107,8 @@ The server binds to `0.0.0.0:5000`, so it's reachable from any device on the sam
 | `GET` | `/api/health` | Health check | None |
 | `POST` | `/api/auth/register` | Register new member | None |
 | `POST` | `/api/auth/login` | Login (returns JWT token) | None |
+| `POST` | `/api/auth/forgot-password` | Request a one-hour password reset link | None |
+| `POST` | `/api/auth/reset-password` | Set a new password with a reset token | None |
 | `GET` | `/api/auth/me` | Verify token | Bearer |
 | `GET` | `/api/books` | List books (`?q=`, `?category=`, `?available_only=true`) | None |
 | `POST` | `/api/books` | Add a book | Admin |
@@ -115,6 +117,7 @@ The server binds to `0.0.0.0:5000`, so it's reachable from any device on the sam
 | `GET` | `/api/loans` | List loans (`?user_id=`, `?status=`) | Bearer |
 | `POST` | `/api/loans` | Send borrow request | Member |
 | `PATCH` | `/api/loans/:id` | Approve or reject request | Admin |
+| `PATCH` | `/api/loans/:id/cancel` | Cancel own pending borrow request | Member |
 | `PATCH` | `/api/loans/:id/return` | Return book (computes fine if overdue) | Member/Admin |
 | `GET` | `/api/users` | List all users | Admin |
 | `PATCH` | `/api/users/:id` | Change user role (admin/member) | Admin |
@@ -122,6 +125,18 @@ The server binds to `0.0.0.0:5000`, so it's reachable from any device on the sam
 | `PATCH` | `/api/users/me/password` | Change own password | Bearer |
 | `POST` | `/api/messages` | Send contact message | None |
 | `GET` | `/api/reports` | Admin statistics dashboard | Admin |
+
+---
+
+## Password reset email
+
+Configure these API service environment variables in Render to enable email recovery:
+
+- `RESEND_API_KEY`: Resend API key; keep it private.
+- `RESEND_FROM_EMAIL`: sender address verified with Resend.
+- `FRONTEND_URL`: deployed frontend origin, such as `https://your-library-app.vercel.app`.
+
+Reset links expire after one hour and can only be used once. Until these are configured, users should contact the library administrator.
 
 ---
 
@@ -141,7 +156,7 @@ Get-Process -Name node -ErrorAction SilentlyContinue | Stop-Process -Force
 
 | Route | Required Role | Who Can Access |
 |-------|--------------|----------------|
-| `/`, `/login`, `/register`, `/books`, `/about`, `/contact` | none | Everyone |
+| `/`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/books`, `/about`, `/contact` | none | Everyone |
 | `/member/*` | `member` | Members only |
 | `/admin/*` | `admin` | Admin only |
 

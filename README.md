@@ -67,6 +67,20 @@ Visit **`http://localhost:5173`** in your browser.
 
 Members register at `/register` with any email and password (min 8 characters).
 
+### Password reset email
+
+Configure these environment variables on the API server to enable password reset:
+
+- `RESEND_API_KEY`: Resend API key (keep it private; do not commit it).
+- `RESEND_FROM_EMAIL`: sender address verified with Resend.
+- `FRONTEND_URL`: deployed frontend origin, such as `https://your-library-app.vercel.app`.
+
+Reset links expire after one hour and can only be used once. Until these values are configured, users should contact the library administrator to recover access.
+
+### Fine payments
+
+The **Pay fine (Demo)** button records the fine as paid for demonstration only. It does not collect or transfer real money. When offline, saved loan details and demo payments are kept in this browser; pending demo payments sync automatically when the connection returns. The member must have loaded their loan list at least once before going offline. For real cash payments, the librarian should verify the cash received before marking the fine paid.
+
 ---
 
 ## 🌐 Access from Other Devices (Same LAN)
@@ -100,6 +114,8 @@ The server binds to `0.0.0.0:5000`, reachable from any device on the same Wi-Fi.
 | `GET` | `/api/health` | Health check | None |
 | `POST` | `/api/auth/register` | Register member | None |
 | `POST` | `/api/auth/login` | Login (returns JWT) | None |
+| `POST` | `/api/auth/forgot-password` | Email a one-hour password reset link through Resend | None |
+| `POST` | `/api/auth/reset-password` | Set a new password with a reset token | None |
 | `GET` | `/api/auth/me` | Verify token | Bearer |
 | `GET` | `/api/books` | List books (`?q=`, `?category=`, `?available_only=true`) | None |
 | `POST` | `/api/books` | Add book | Admin |
@@ -108,7 +124,9 @@ The server binds to `0.0.0.0:5000`, reachable from any device on the same Wi-Fi.
 | `GET` | `/api/loans` | List loans (`?user_id=`, `?status=`) | Bearer |
 | `POST` | `/api/loans` | Borrow request | Member |
 | `PATCH` | `/api/loans/:id` | Approve/Reject request | Admin |
+| `PATCH` | `/api/loans/:id/cancel` | Cancel own pending borrow request | Member |
 | `PATCH` | `/api/loans/:id/return` | Return book (+ fine if overdue) | Member/Admin |
+| `PATCH` | `/api/loans/:id/pay-fine` | Record a demo fine payment (no money charged) | Member |
 | `GET` | `/api/users` | List all users | Admin |
 | `PATCH` | `/api/users/:id` | Change role (admin/member) | Admin |
 | `PATCH` | `/api/users/me` | Update own profile | Bearer |
@@ -137,7 +155,7 @@ taskkill //F //IM node.exe
 
 | Route | Required Role | Access |
 |-------|--------------|--------|
-| `/`, `/login`, `/register`, `/books`, `/about`, `/contact` | none | Everyone |
+| `/`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/books`, `/about`, `/contact` | none | Everyone |
 | `/member/*` | `member` | Members only |
 | `/admin/*` | `admin` | Admin only |
 

@@ -65,6 +65,19 @@ CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TIMESTAMP NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS fine_payments (
+  loan_id INTEGER PRIMARY KEY REFERENCES loans(id) ON DELETE CASCADE,
+  paid_at TIMESTAMP NOT NULL,
+  method TEXT NOT NULL DEFAULT 'demo'
+);
 `;
 
 const SCHEMA_SQLITE = `
@@ -119,6 +132,21 @@ CREATE TABLE IF NOT EXISTS messages (
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS fine_payments (
+  loan_id INTEGER PRIMARY KEY,
+  paid_at TEXT NOT NULL,
+  method TEXT NOT NULL DEFAULT 'demo',
+  FOREIGN KEY (loan_id) REFERENCES loans(id) ON DELETE CASCADE
 );
 `;
 
@@ -330,7 +358,12 @@ export async function queryRun(sql, params = []) {
     return result;
   }
   const stmt = db.prepare(sql);
-  const result = stmt.run(params);
+  stmt.run(params);
+  const lastInsert = db.exec("SELECT last_insert_rowid() AS id");
+  const result = {
+    lastInsertRowid: lastInsert[0]?.values[0]?.[0],
+    changes: db.getRowsModified(),
+  };
   stmt.free();
   return result;
 }

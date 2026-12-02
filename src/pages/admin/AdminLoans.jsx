@@ -146,7 +146,10 @@ export default function AdminLoans() {
                           </p>
                         )}
                         {loan.status === "Returned" && loan.fine > 0 && (
-                          <p className="mt-1 text-xs text-red-600">Fine: {peso(loan.fine)}</p>
+                          <p className={`mt-1 text-xs ${loan.finePaid ? "text-green-700" : "text-red-600"}`}>
+                            Fine: {peso(loan.fine)} · {loan.finePaid ? "Paid (Demo)" : "Unpaid"}
+                            {loan.finePaidAt && ` on ${formatDate(loan.finePaidAt)}`}
+                          </p>
                         )}
                       </td>
                       <td className="px-3 py-3 text-right">

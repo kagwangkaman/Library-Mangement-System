@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Undo2, Library } from "lucide-react";
+import { Undo2, Library, XCircle, CreditCard } from "lucide-react";
 import ConfirmModal from "../../components/common/ConfirmModal";
 import { useAuthStore } from "../../store/useAuthStore";
 import {
@@ -11,13 +11,14 @@ import {
 } from "../../store/useLoanStore";
 import { useNotificationStore } from "../../store/useNotificationStore";
 
-const TABS = ["All", "Pending", "Borrowed", "Overdue", "Returned"];
+const TABS = ["All", "Pending", "Borrowed", "Overdue", "Returned", "Cancelled"];
 
 const statusStyles = {
   Pending: "bg-amber-100 text-amber-700",
   Borrowed: "bg-green-100 text-green-700",
   Overdue: "bg-red-100 text-red-700",
   Returned: "bg-slate-200 text-slate-600",
+  Cancelled: "bg-slate-200 text-slate-600",
   Rejected: "bg-red-100 text-red-700",
 };
 
@@ -32,16 +33,54 @@ export default function MemberLoans() {
   const user = useAuthStore((s) => s.user);
   const allLoans = useLoanStore((s) => s.loans);
   const returnBook = useLoanStore((s) => s.returnBook);
+  const cancelRequest = useLoanStore((s) => s.cancelRequest);
+  const payFine = useLoanStore((s) => s.payFine);
   const fetchLoans = useLoanStore((s) => s.fetchLoans);
+  const offlineMode = useLoanStore((s) => s.offlineMode);
+  const setOfflineMode = useLoanStore((s) => s.setOfflineMode);
   const addNotification = useNotificationStore((s) => s.add);
-
-  useEffect(() => {
-    if (user) fetchLoans({ user_id: user.id });
-  }, [user, fetchLoans]);
 
   const [tab, setTab] = useState("All");
   const [returning, setReturning] = useState(null); // the loan being returned
-  const [notice, setNotice] = useState("");
+  const [canceling, setCanceling] = useState(null);
+  const [payingFine, setPayingFine] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [cancelBusy, setCancelBusy] = useState(false);
+  const [paymentBusy, setPaymentBusy] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [notice, setNotice] = useState(null);
+
+  useEffect(() => {
+    if (!user) return undefined;
+    let active = true;
+    const loadLoans = () => {
+      fetchLoans({ user_id: user.id })
+        .then(() => {
+          if (active) setLoadError("");
+        })
+        .catch((err) => {
+          if (active) {
+            setLoadError(
+              err.response?.data?.message ||
+                err.message ||
+                "Could not load your borrowed books."
+            );
+          }
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    };
+    const handleOffline = () => setOfflineMode(true);
+    loadLoans();
+    window.addEventListener("online", loadLoans);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      active = false;
+      window.removeEventListener("online", loadLoans);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, [user, fetchLoans, setOfflineMode]);
 
   // only this member's loans, newest first
   const loans = useMemo(
@@ -69,10 +108,39 @@ export default function MemberLoans() {
         result.fine > 0
           ? `You returned "${returning.title}". Fine to settle: ${peso(result.fine)}.`
           : `You returned "${returning.title}". Thank you!`;
-      setNotice(msg);
+      setNotice({ type: "success", text: msg });
       addNotification(msg);
+    } else {
+      setNotice({ type: "error", text: result.message });
     }
     setReturning(null);
+  };
+
+  const confirmCancel = async () => {
+    if (!canceling) return;
+    setCancelBusy(true);
+    const result = await cancelRequest(canceling.id);
+    setNotice(
+      result.ok
+        ? { type: "success", text: `Cancelled your request for "${canceling.title}".` }
+        : { type: "error", text: result.message }
+    );
+    setCancelBusy(false);
+    setCanceling(null);
+  };
+
+  const confirmFinePayment = async () => {
+    if (!payingFine) return;
+    setPaymentBusy(true);
+    const result = await payFine(payingFine.id);
+    if (result.ok) {
+      setNotice({ type: "success", text: result.message });
+      addNotification(result.message);
+    } else {
+      setNotice({ type: "error", text: result.message });
+    }
+    setPaymentBusy(false);
+    setPayingFine(null);
   };
 
   return (
@@ -82,9 +150,26 @@ export default function MemberLoans() {
         <p className="text-slate-600">Track your requests, due dates and returns.</p>
       </div>
 
+      {offlineMode && (
+        <p role="status" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Offline mode: showing saved loan information. Demo payments are saved on this device and will sync when your connection returns.
+        </p>
+      )}
+
       {notice && (
-        <p role="status" className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700">
-          {notice}
+        <p
+          role={notice.type === "error" ? "alert" : "status"}
+          className={`rounded-xl px-4 py-3 text-sm ${
+            notice.type === "error" ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"
+          }`}
+        >
+          {notice.text}
+        </p>
+      )}
+
+      {loadError && (
+        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+          {loadError}
         </p>
       )}
 
@@ -120,7 +205,21 @@ export default function MemberLoans() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {visible.length === 0 ? (
+              {loading ? (
+                [0, 1, 2].map((row) => (
+                  <tr key={row} className="animate-pulse">
+                    <td colSpan={6} className="px-3 py-5">
+                      <div className="h-5 rounded bg-slate-100" />
+                    </td>
+                  </tr>
+                ))
+              ) : loadError ? (
+                <tr>
+                  <td colSpan={6} className="px-3 py-12 text-center text-slate-500">
+                    Your loan records could not be displayed.
+                  </td>
+                </tr>
+              ) : visible.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-3 py-12 text-center">
                     <p className="text-slate-500">
@@ -143,6 +242,7 @@ export default function MemberLoans() {
                   const status = displayStatus(loan);
                   const overdueDays = daysOverdue(loan);
                   const canReturn = loan.status === "Borrowed";
+                  const canCancel = loan.status === "Pending";
 
                   return (
                     <tr key={loan.id}>
@@ -176,13 +276,31 @@ export default function MemberLoans() {
                           </p>
                         )}
                         {status === "Returned" && loan.fine > 0 && (
-                          <p className="mt-1 text-xs text-red-600">Fine: {peso(loan.fine)}</p>
+                          <p className={`mt-1 text-xs ${loan.finePaid ? "text-green-700" : "text-red-600"}`}>
+                            Fine: {peso(loan.fine)} · {
+                              loan.finePaymentPendingSync
+                                ? "Paid (Demo · pending sync)"
+                                : loan.finePaid
+                                  ? "Paid (Demo)"
+                                  : "Unpaid"
+                            }
+                            {loan.finePaidAt && ` on ${formatDate(loan.finePaidAt)}`}
+                          </p>
                         )}
                         {status === "Pending" && (
-                          <p className="mt-1 text-xs text-slate-500">Waiting for approval</p>
+                          <p className="mt-1 text-xs text-slate-500">Waiting for approval · You can cancel this request</p>
                         )}
                       </td>
                       <td className="px-3 py-3 text-right">
+                        {canCancel && (
+                          <button
+                            type="button"
+                            onClick={() => setCanceling(loan)}
+                            className="mr-2 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                          >
+                            <XCircle className="h-4 w-4" /> Cancel request
+                          </button>
+                        )}
                         {canReturn && (
                           <button
                             type="button"
@@ -190,6 +308,15 @@ export default function MemberLoans() {
                             className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-900"
                           >
                             <Undo2 className="h-4 w-4" /> Return
+                          </button>
+                        )}
+                        {status === "Returned" && loan.fine > 0 && !loan.finePaid && (
+                          <button
+                            type="button"
+                            onClick={() => setPayingFine(loan)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-700"
+                          >
+                            <CreditCard className="h-4 w-4" /> Pay fine (Demo)
                           </button>
                         )}
                       </td>
@@ -215,6 +342,32 @@ export default function MemberLoans() {
         confirmText="Return book"
         onConfirm={confirmReturn}
         onCancel={() => setReturning(null)}
+      />
+      <ConfirmModal
+        open={!!canceling}
+        title="Cancel this borrow request?"
+        message={canceling ? `Cancel your pending request for "${canceling.title}"? You can request it again later if a copy is available.` : ""}
+        confirmText={cancelBusy ? "Cancelling…" : "Cancel request"}
+        confirmDisabled={cancelBusy}
+        onConfirm={confirmCancel}
+        onCancel={() => {
+          if (!cancelBusy) setCanceling(null);
+        }}
+      />
+      <ConfirmModal
+        open={!!payingFine}
+        title="Record demo payment?"
+        message={
+          payingFine
+            ? `This will mark the ${peso(payingFine.fine)} fine for "${payingFine.title}" as paid for demonstration only. No real money will be charged.`
+            : ""
+        }
+        confirmText={paymentBusy ? "Recording…" : "Confirm demo payment"}
+        confirmDisabled={paymentBusy}
+        onConfirm={confirmFinePayment}
+        onCancel={() => {
+          if (!paymentBusy) setPayingFine(null);
+        }}
       />
     </div>
   );

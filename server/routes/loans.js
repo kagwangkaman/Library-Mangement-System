@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { queryAll, queryOne, queryRun, getSetting, usePostgres } from "../db.js";
+import { authenticateToken, requireRole } from "../middleware/auth.js";
 
 const router = Router();
 
@@ -23,7 +24,7 @@ router.get("/", async (req, res) => {
   const userId = req.query.user_id;
   const status = req.query.status;
 
-  let sql = "SELECT l.*, b.title, b.author, b.category FROM loans l LEFT JOIN books b ON l.book_id = b.id";
+  let sql = "SELECT l.*, b.title, b.author, b.category, fp.paid_at AS fine_paid_at, fp.method AS fine_payment_method FROM loans l LEFT JOIN books b ON l.book_id = b.id LEFT JOIN fine_payments fp ON fp.loan_id = l.id";
   const params = [];
   const conditions = [];
 
@@ -42,6 +43,7 @@ router.get("/", async (req, res) => {
   const rows = await queryAll(sql, params);
   const loans = rows.map((l) => ({
     ...l,
+    fine_paid: Boolean(l.fine_paid_at),
     status: daysOverdue(l.due_date) > 0 && l.status === "Borrowed" ? "Overdue" : l.status,
   }));
   res.json(loans);
@@ -77,6 +79,64 @@ router.post("/", async (req, res) => {
   res.json({ ok: true, loan });
 });
 
+router.patch("/:id/cancel", authenticateToken, requireRole("member"), async (req, res) => {
+  const loan = await queryOne(
+    "SELECT id, status FROM loans WHERE id = ? AND user_id = ?",
+    [req.params.id, req.user.id]
+  );
+  if (!loan) return res.status(404).json({ ok: false, message: "Borrow request not found." });
+  if (loan.status !== "Pending") {
+    return res.status(400).json({
+      ok: false,
+      message: "Only pending borrow requests can be cancelled.",
+    });
+  }
+
+  const result = await queryRun(
+    "UPDATE loans SET status = 'Cancelled' WHERE id = ? AND user_id = ? AND status = 'Pending'",
+    [req.params.id, req.user.id]
+  );
+  const changedCount = usePostgres ? result.rowCount : result.changes;
+  if (!changedCount) {
+    return res.status(409).json({
+      ok: false,
+      message: "This request has already been updated. Refresh your loans and try again.",
+    });
+  }
+
+  const updated = await queryOne(
+    "SELECT l.*, b.title, b.author FROM loans l LEFT JOIN books b ON l.book_id = b.id WHERE l.id = ?",
+    [req.params.id]
+  );
+  res.json({ ok: true, loan: updated });
+});
+
+router.patch("/:id/pay-fine", authenticateToken, requireRole("member"), async (req, res) => {
+  const loan = await queryOne(
+    "SELECT id, status, fine FROM loans WHERE id = ? AND user_id = ?",
+    [req.params.id, req.user.id]
+  );
+  if (!loan) return res.status(404).json({ ok: false, message: "Loan not found." });
+  if (loan.status !== "Returned" || loan.fine <= 0) {
+    return res.status(400).json({ ok: false, message: "There is no outstanding fine to pay." });
+  }
+
+  const now = new Date().toISOString();
+  await queryRun(
+    "INSERT INTO fine_payments (loan_id, paid_at, method) VALUES (?, ?, 'demo') ON CONFLICT (loan_id) DO NOTHING",
+    [req.params.id, now]
+  );
+  const updated = await queryOne(
+    "SELECT l.*, b.title, b.author, fp.paid_at AS fine_paid_at, fp.method AS fine_payment_method FROM loans l LEFT JOIN books b ON l.book_id = b.id LEFT JOIN fine_payments fp ON fp.loan_id = l.id WHERE l.id = ?",
+    [req.params.id]
+  );
+  res.json({
+    ok: true,
+    message: "Demo payment recorded. No real money was charged.",
+    loan: { ...updated, fine_paid: Boolean(updated.fine_paid_at) },
+  });
+});
+
 router.patch("/:id", async (req, res) => {
   const { status, due_date } = req.body || {};
   const loan = await queryOne("SELECT * FROM loans WHERE id = ?", [req.params.id]);
@@ -96,7 +156,7 @@ router.patch("/:id", async (req, res) => {
     await queryRun("UPDATE loans SET due_date = ? WHERE id = ?", [due_date, req.params.id]);
   }
 
-  const updated = await queryOne("SELECT l.*, b.title, b.author FROM loans l LEFT JOIN books b ON l.book_id = b.id WHERE l.id = ?", [req.params.id]);
+  const updated = await queryOne("SELECT l.*, b.title, b.author, fp.paid_at AS fine_paid_at, fp.method AS fine_payment_method FROM loans l LEFT JOIN books b ON l.book_id = b.id LEFT JOIN fine_payments fp ON fp.loan_id = l.id WHERE l.id = ?", [req.params.id]);
   res.json(updated);
 });
 
