@@ -43,19 +43,25 @@ router.post("/register", async (req, res) => {
 });
 
 router.post("/login", async (req, res) => {
-  const { email, password } = req.body || {};
-  if (!email || !password) {
-    return res.status(400).json({ ok: false, message: "Please enter your email and password." });
-  }
+  try {
+    const { email, password } = req.body || {};
+    if (!email || !password) {
+      return res.status(400).json({ ok: false, message: "Please enter your email and password." });
+    }
 
-  const user = await queryOne("SELECT * FROM users WHERE email = ?", [email.toLowerCase()]);
-  if (!user || !(await comparePassword(password, user.password_hash))) {
-    return res.status(400).json({ ok: false, message: "Invalid email or password." });
-  }
+    const user = await queryOne("SELECT * FROM users WHERE email = ?", [email.toLowerCase()]);
+    const passwordHash = user?.passwordHash ?? user?.password_hash;
+    if (!user || !passwordHash || !(await comparePassword(password, passwordHash))) {
+      return res.status(400).json({ ok: false, message: "Invalid email or password." });
+    }
 
-  const token = signToken(user);
-  const { password_hash: _pw, ...safeUser } = user;
-  res.json({ ok: true, token, user: safeUser });
+    const token = signToken(user);
+    const { password_hash: _snakePasswordHash, passwordHash: _camelPasswordHash, ...safeUser } = user;
+    res.json({ ok: true, token, user: safeUser });
+  } catch (err) {
+    console.error("Login error:", err);
+    res.status(500).json({ ok: false, message: "Login failed due to server error." });
+  }
 });
 
 router.get("/me", (req, res) => {

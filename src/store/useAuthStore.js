@@ -30,7 +30,11 @@ export const useAuthStore = create(
           set({ token, user });
           return { ok: true, user };
         } catch (err) {
-          const msg = err.response?.data?.message || "Invalid email or password.";
+          const msg = err.response?.data?.message || (
+            err.code === "ECONNABORTED"
+              ? "The server took too long to respond. Please try again."
+              : "Unable to connect to the server. Please check your connection and try again."
+          );
           return { ok: false, message: msg };
         }
       },
