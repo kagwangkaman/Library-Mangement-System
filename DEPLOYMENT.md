@@ -15,6 +15,8 @@ Full-stack Library Management System built with **React 19 + Vite + Tailwind CSS
 
 ## 🚀 Quick Start
 
+The frontend uses the local Vite `/api` proxy during development and the deployed Render API in production. If deploying to a different API, set the frontend environment variable `VITE_API_URL` to the full API base URL, including `/api` (for example, `https://your-api.example.com/api`).
+
 ### Prerequisites
 - **Node.js** v18 or higher
 - Two terminal windows (one for API, one for frontend)
